@@ -749,7 +749,7 @@
             </span>
             <div>
               <h3 class="text-sm font-bold">Conexión Gemini API (Texto y Audio)</h3>
-              <p class="text-[11px] text-slate-500 dark:text-emerald-300/70">Pega aquí tu API Key de Google AI Studio. Se guarda solo en tu celular para notas de voz largas y multi-gastos con Gemini 2.5 Flash.</p>
+              <p class="text-[11px] text-slate-500 dark:text-emerald-300/70">Pega aquí tu API Key de Google AI Studio. Se guarda solo en tu celular para notas de voz largas y multi-gastos con Gemini 3.5 Flash Lite.</p>
             </div>
           </div>
           <input id="input-gemini-key" type="password" placeholder="AIzaSy... (tu clave de Gemini)" class="w-full bg-white dark:bg-forest-950 border border-slate-300 dark:border-forest-700 rounded-xl px-3 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
@@ -3562,7 +3562,7 @@
                 : 'Respaldo en la nube activo. Toca "Sincronizar ahora" para subir tus registros.');
         }
         document.getElementById('api-key-status').textContent = state.geminiApiKey
-          ? '✓ Clave guardada en este dispositivo: Gemini 2.5 Flash activo para texto y audio.'
+          ? '✓ Clave guardada en este dispositivo: Gemini 3.5 Flash Lite activo para texto y audio.'
           : 'Sin clave: el motor multi-gastos local ya funciona en texto; pega tu clave para notas de voz largas con Gemini.';
 
         const entries = Object.entries(state.learnedKeywords || {});
@@ -3936,7 +3936,7 @@
       // --- MULTI-EXPENSE CHATBOT ENGINE + EDITABLE PREVIEW + LEARNING ---
       function openChatModal() {
         document.getElementById('chat-mode-badge').innerHTML = state.geminiApiKey
-          ? '<span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span> Gemini 2.5 Flash (texto + audio)'
+          ? '<span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span> Gemini 3.5 Flash Lite (texto + audio)'
           : '<span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span> Motor local multi-gastos activo';
         document.getElementById('chat-key-banner').classList.toggle('hidden', Boolean(state.geminiApiKey));
         renderChatMessages();
@@ -4351,7 +4351,7 @@ Responde SOLO JSON válido.`;
 
         try {
           const cleanKey = (state.geminiApiKey || '').trim().replace(/\.+$/, '');
-          const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(cleanKey)}`, {
+          const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(cleanKey)}`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
@@ -4399,7 +4399,7 @@ Responde SOLO JSON válido.`;
 
         if (state.geminiApiKey && navigator.onLine) {
           const loadingId = 'load_' + Date.now();
-          state.chatHistory.push({ id: loadingId, role: 'bot', text: 'Analizando con Gemini 2.5 Flash...', time: timeStr });
+          state.chatHistory.push({ id: loadingId, role: 'bot', text: 'Analizando con Gemini 3.5 Flash Lite...', time: timeStr });
           renderChatMessages();
 
           const gRes = await callGeminiMulti([{ text: `Mensaje del usuario: "${userText}"` }]);
@@ -5244,9 +5244,9 @@ Responde SOLO JSON válido.`;
           statusEl.textContent = 'Ingresa una API Key primero.';
           return;
         }
-        statusEl.textContent = 'Probando conexión con Gemini 2.5 Flash...';
+        statusEl.textContent = 'Probando conexión con Gemini 3.5 Flash Lite...';
         try {
-          const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(cleaned)}`, {
+          const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(cleaned)}`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ contents: [{ parts: [{ text: 'Responde solo OK' }] }] })
@@ -5255,7 +5255,7 @@ Responde SOLO JSON válido.`;
             state.geminiApiKey = cleaned;
             state.apiKeyManuallyCleared = false;
             saveState();
-            statusEl.textContent = '✓ Conexión exitosa: J.A.R.V.I.S. Vault conectado a Gemini 2.5 Flash.';
+            statusEl.textContent = '✓ Conexión exitosa: J.A.R.V.I.S. Vault conectado a Gemini 3.5 Flash Lite.';
             showToast('Conexión IA verificada');
           } else {
             const errData = await r.json().catch(() => ({}));
