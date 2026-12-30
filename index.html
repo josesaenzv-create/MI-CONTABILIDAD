@@ -249,6 +249,55 @@
         height: 82dvh !important;
       }
     }
+
+    /* === MODO IMPRESIÓN A4 LIMPIO (PREVISUALIZACIÓN -> IMPRIMIR / PDF) === */
+    @page { size: A4 portrait; margin: 12mm; }
+    @media print {
+      html, body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        height: auto !important;
+        overflow: visible !important;
+        display: block !important;
+      }
+      body > *:not(#modal-print-report) { display: none !important; }
+      #modal-print-report {
+        position: static !important;
+        inset: auto !important;
+        background: #ffffff !important;
+        padding: 0 !important;
+        display: block !important;
+        width: 100% !important;
+        max-height: none !important;
+        overflow: visible !important;
+      }
+      #modal-print-report .no-print { display: none !important; }
+      #print-report-wrapper {
+        max-width: none !important;
+        max-height: none !important;
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        overflow: visible !important;
+      }
+      #print-report-scroll {
+        overflow: visible !important;
+        max-height: none !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+      }
+      #print-report-sheet {
+        box-shadow: none !important;
+        border: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        max-width: none !important;
+      }
+      .print-block { break-inside: avoid; page-break-inside: avoid; }
+      tr { break-inside: avoid; page-break-inside: avoid; }
+    }
   </style>
 </head>
 <body class="bg-slate-100 dark:bg-[#060c08] text-slate-900 dark:text-slate-100 min-h-screen flex justify-center">
@@ -332,6 +381,10 @@
               <i data-lucide="sparkles" class="w-3.5 h-3.5 text-emerald-300"></i>
               <span>Chat IA</span>
             </button>
+            <button id="btn-pc-report" type="button" title="Previsualizar e imprimir reporte financiero" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs font-bold flex items-center gap-1 active:scale-95 transition">
+              <i data-lucide="printer" class="w-3.5 h-3.5 text-emerald-200"></i>
+              <span>Reporte</span>
+            </button>
           </div>
           <button id="btn-header-sync-pill" type="button" title="Estado local / nube (toca para configurar Google Sheets)" class="px-2 py-1 rounded-full bg-white/10 hover:bg-white/20 text-[10px] font-bold text-emerald-200 flex items-center gap-1 active:scale-95 transition mr-0.5">
             <span id="header-sync-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
@@ -359,13 +412,26 @@
       <!-- VIEW: INICIO -->
       <section id="view-home" class="px-4 pt-3 space-y-3">
 
-        <!-- Quick Account Filter Chips + Detailed Balance Button -->
-        <div class="flex items-center gap-1.5">
-          <div id="home-account-chips" class="flex-1 flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
-          <button id="btn-open-balance-detail" type="button" title="Ver saldo detallado por banco y caja" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/35 text-emerald-600 dark:text-emerald-300 text-[11px] font-bold flex items-center gap-1 hover:bg-emerald-500/25 transition">
-            <i data-lucide="layers" class="w-3.5 h-3.5"></i>
-            <span>Saldos</span>
-          </button>
+        <!-- Quick Account Filter Chips + Detailed Balance & History Bar -->
+        <div class="bg-slate-50/80 dark:bg-forest-900/70 border border-slate-200/80 dark:border-forest-800 rounded-2xl p-2.5 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-emerald-300/70 px-1">Filtrar por cuenta</span>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button id="btn-open-balance-history" type="button" title="Ver historial paso a paso de tu saldo total o por cuenta" class="px-2.5 py-1 rounded-xl bg-amber-500/15 border border-amber-500/35 text-amber-600 dark:text-amber-300 text-[11px] font-bold flex items-center gap-1 hover:bg-amber-500/25 transition">
+                <i data-lucide="history" class="w-3.5 h-3.5"></i>
+                <span>Historial</span>
+              </button>
+              <button id="btn-open-balance-detail" type="button" title="Ver saldo detallado por banco y caja" class="px-2.5 py-1 rounded-xl bg-emerald-500/15 border border-emerald-500/35 text-emerald-600 dark:text-emerald-300 text-[11px] font-bold flex items-center gap-1 hover:bg-emerald-500/25 transition">
+                <i data-lucide="layers" class="w-3.5 h-3.5"></i>
+                <span>Saldos</span>
+              </button>
+              <button id="btn-open-print-report-home" type="button" title="Previsualizar e imprimir reporte financiero" class="px-2.5 py-1 rounded-xl bg-sky-500/15 border border-sky-500/35 text-sky-600 dark:text-sky-300 text-[11px] font-bold flex items-center gap-1 hover:bg-sky-500/25 transition">
+                <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                <span>Reporte</span>
+              </button>
+            </div>
+          </div>
+          <div id="home-account-chips" class="flex items-center gap-1.5 overflow-x-auto lg:flex-wrap lg:overflow-visible no-scrollbar pb-0.5"></div>
         </div>
 
         <div class="pc-home-grid space-y-3 lg:space-y-0">
@@ -1122,6 +1188,9 @@
             <button data-view="charts" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-emerald-100/80 hover:bg-white/10 transition">
               <i data-lucide="bar-chart-3" class="w-5 h-5 text-emerald-300"></i> Gráficos y Patrones
             </button>
+            <button id="btn-drawer-print-report" type="button" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-sky-200 hover:bg-white/10 transition">
+              <i data-lucide="printer" class="w-5 h-5 text-sky-300"></i> Reporte / Imprimir
+            </button>
             <button data-view="settings" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-emerald-100/80 hover:bg-white/10 transition">
               <i data-lucide="settings" class="w-5 h-5 text-emerald-300"></i> Ajustes e IA
             </button>
@@ -1197,22 +1266,37 @@
             <div id="tx-categories-grid" class="grid grid-cols-4 gap-2.5 mt-2"></div>
           </div>
 
-          <div>
-            <label class="text-xs font-semibold text-slate-500 dark:text-emerald-300/70">Fecha</label>
-            <div class="flex items-center gap-2 mt-1.5">
-              <button type="button" data-daysago="0" class="date-chip flex-1 py-1.5 px-2 rounded-xl text-center text-xs font-semibold border border-emerald-500 bg-emerald-500/20 text-emerald-700 dark:text-emerald-300">
-                <div id="chip-date-0" class="font-bold">--/--</div>
-                <div class="text-[10px] opacity-80">hoy</div>
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-semibold text-slate-500 dark:text-emerald-300/70">Fecha del movimiento</label>
+              <span id="tx-date-human" class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">Hoy</span>
+            </div>
+            <div class="grid grid-cols-4 gap-1.5">
+              <button type="button" data-daysago="0" class="date-chip py-1.5 px-1.5 rounded-xl text-center text-xs font-semibold border border-emerald-500 bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 transition">
+                <div id="chip-date-0" class="font-bold text-[11px]">--/--</div>
+                <div class="text-[9px] opacity-80">Hoy</div>
               </button>
-              <button type="button" data-daysago="1" class="date-chip flex-1 py-1.5 px-2 rounded-xl text-center text-xs font-semibold border border-slate-200 dark:border-forest-800 text-slate-600 dark:text-slate-300">
-                <div id="chip-date-1" class="font-bold">--/--</div>
-                <div class="text-[10px] opacity-80">ayer</div>
+              <button type="button" data-daysago="1" class="date-chip py-1.5 px-1.5 rounded-xl text-center text-xs font-semibold border border-slate-200 dark:border-forest-800 text-slate-600 dark:text-slate-300 transition">
+                <div id="chip-date-1" class="font-bold text-[11px]">--/--</div>
+                <div class="text-[9px] opacity-80">Ayer</div>
               </button>
-              <button type="button" data-daysago="2" class="date-chip flex-1 py-1.5 px-2 rounded-xl text-center text-xs font-semibold border border-slate-200 dark:border-forest-800 text-slate-600 dark:text-slate-300">
-                <div id="chip-date-2" class="font-bold">--/--</div>
-                <div class="text-[10px] opacity-80">hace 2 días</div>
+              <button type="button" data-daysago="2" class="date-chip py-1.5 px-1.5 rounded-xl text-center text-xs font-semibold border border-slate-200 dark:border-forest-800 text-slate-600 dark:text-slate-300 transition">
+                <div id="chip-date-2" class="font-bold text-[11px]">--/--</div>
+                <div class="text-[9px] opacity-80">Hace 2d</div>
               </button>
-              <input id="tx-date-custom" type="date" class="w-10 h-11 rounded-xl bg-slate-100 dark:bg-forest-900 border border-slate-200 dark:border-forest-800 text-xs px-1 cursor-pointer" title="Otra fecha" />
+              <button type="button" data-daysago="3" class="date-chip py-1.5 px-1.5 rounded-xl text-center text-xs font-semibold border border-slate-200 dark:border-forest-800 text-slate-600 dark:text-slate-300 transition">
+                <div id="chip-date-3" class="font-bold text-[11px]">--/--</div>
+                <div class="text-[9px] opacity-80">Hace 3d</div>
+              </button>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button id="btn-tx-date-prev" type="button" title="Día anterior" aria-label="Día anterior" class="p-2.5 rounded-xl bg-slate-100 dark:bg-forest-900 border border-slate-200 dark:border-forest-800 hover:border-emerald-500/50 transition">
+                <i data-lucide="chevron-left" class="w-4 h-4"></i>
+              </button>
+              <input id="tx-date-custom" type="date" class="flex-1 h-10 rounded-xl bg-slate-100 dark:bg-forest-900 border border-slate-200 dark:border-forest-800 text-xs font-bold px-3 cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-500" title="Elegir cualquier fecha" />
+              <button id="btn-tx-date-next" type="button" title="Día siguiente" aria-label="Día siguiente" class="p-2.5 rounded-xl bg-slate-100 dark:bg-forest-900 border border-slate-200 dark:border-forest-800 hover:border-emerald-500/50 transition">
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </button>
             </div>
           </div>
 
@@ -1346,6 +1430,74 @@
             <i data-lucide="send" class="w-5 h-5"></i>
           </button>
         </form>
+      </div>
+    </div>
+
+    <!-- MODAL: HISTORIAL DE SALDO (KÁRDEX / ESTADO DE CUENTA) -->
+    <div id="modal-balance-history" class="hidden fixed inset-0 bg-black/75 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="w-full max-w-2xl max-h-[90dvh] bg-white dark:bg-forest-950 rounded-t-3xl sm:rounded-3xl p-4 sm:p-5 flex flex-col gap-3 animate-slide-up shadow-2xl border border-slate-200 dark:border-forest-800">
+        <div class="flex items-center justify-between gap-2 shrink-0">
+          <div class="flex items-center gap-2">
+            <span class="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-500 flex items-center justify-center shrink-0">
+              <i data-lucide="history" class="w-4 h-4"></i>
+            </span>
+            <div>
+              <h3 class="text-sm sm:text-base font-extrabold leading-tight">Historial de saldo (Kárdex)</h3>
+              <p class="text-[10px] text-slate-500 dark:text-emerald-300/70">Traza exacta paso a paso de cómo llegaste al monto actual</p>
+            </div>
+          </div>
+          <button id="btn-close-balance-history" aria-label="Cerrar historial" class="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-forest-850">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <!-- Filtros: cuenta + categoría + búsqueda -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 shrink-0">
+          <select id="hist-account-select" class="w-full bg-slate-100 dark:bg-forest-900 border border-slate-200 dark:border-forest-800 rounded-xl px-3 py-2 text-xs font-bold"></select>
+          <select id="hist-category-select" class="w-full bg-slate-100 dark:bg-forest-900 border border-slate-200 dark:border-forest-800 rounded-xl px-3 py-2 text-xs font-bold"></select>
+          <input id="hist-search-input" type="text" placeholder="Buscar concepto o nota..." class="w-full bg-slate-100 dark:bg-forest-900 border border-slate-200 dark:border-forest-800 rounded-xl px-3 py-2 text-xs" />
+        </div>
+
+        <!-- Desglose rápido por cuenta (1 clic para entrar al kárdex de cada cuenta) -->
+        <div id="hist-accounts-strip" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 shrink-0"></div>
+
+        <!-- Filtros rápidos por tipo + Expandir/Contraer todo -->
+        <div class="flex flex-wrap items-center justify-between gap-1.5 shrink-0">
+          <div class="flex items-center gap-1 text-[11px] font-bold">
+            <button type="button" data-hist-type="all" class="hist-type-chip px-2.5 py-1 rounded-lg bg-emerald-500 text-forest-950 transition">Todos</button>
+            <button type="button" data-hist-type="income" class="hist-type-chip px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-forest-900 text-slate-600 dark:text-emerald-200/80 transition">Ingresos</button>
+            <button type="button" data-hist-type="expense" class="hist-type-chip px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-forest-900 text-slate-600 dark:text-emerald-200/80 transition">Gastos</button>
+            <button type="button" data-hist-type="transfer" class="hist-type-chip px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-forest-900 text-slate-600 dark:text-emerald-200/80 transition">Transf.</button>
+          </div>
+          <button id="btn-hist-toggle-all" type="button" class="text-[11px] font-bold text-amber-500 hover:underline flex items-center gap-1">
+            <i data-lucide="chevrons-up-down" class="w-3.5 h-3.5"></i>
+            <span id="hist-toggle-all-label">Expandir detalles</span>
+          </button>
+        </div>
+
+        <!-- Cuadre contable exacto -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center shrink-0">
+          <div class="bg-slate-50 dark:bg-forest-900 border border-slate-200 dark:border-forest-800 rounded-xl p-2">
+            <p class="text-[9px] uppercase font-bold text-slate-400">Saldo inicial</p>
+            <p id="hist-kpi-initial" class="text-xs font-extrabold mt-0.5">S/ 0.00</p>
+          </div>
+          <div class="bg-slate-50 dark:bg-forest-900 border border-slate-200 dark:border-forest-800 rounded-xl p-2">
+            <p class="text-[9px] uppercase font-bold text-emerald-500/80">+ Ingresos</p>
+            <p id="hist-kpi-income" class="text-xs font-extrabold text-emerald-500 mt-0.5">+S/ 0.00</p>
+          </div>
+          <div class="bg-slate-50 dark:bg-forest-900 border border-slate-200 dark:border-forest-800 rounded-xl p-2">
+            <p class="text-[9px] uppercase font-bold text-rose-400">- Gastos</p>
+            <p id="hist-kpi-expense" class="text-xs font-extrabold text-rose-500 mt-0.5">-S/ 0.00</p>
+          </div>
+          <div class="bg-forest-800 text-white rounded-xl p-2">
+            <p class="text-[9px] uppercase font-bold text-emerald-200/80">= Saldo actual</p>
+            <p id="hist-kpi-final" class="text-xs font-extrabold text-amber-300 mt-0.5">S/ 0.00</p>
+          </div>
+        </div>
+        <p id="hist-transfer-note" class="hidden text-[10px] text-center text-sky-600 dark:text-sky-300 font-semibold shrink-0"></p>
+
+        <!-- Línea de tiempo con saldo corrido -->
+        <div id="hist-ledger-list" class="flex-1 overflow-y-auto no-scrollbar space-y-2 pr-0.5 min-h-[180px]"></div>
       </div>
     </div>
 
@@ -1755,6 +1907,61 @@
 
   </div>
 
+
+  <!-- MODAL: PREVISUALIZACIÓN E IMPRESIÓN DE REPORTE FINANCIERO (A4) -->
+  <div id="modal-print-report" class="hidden fixed inset-0 bg-black/80 z-[70] flex items-center justify-center p-2 sm:p-4">
+    <div id="print-report-wrapper" class="w-full max-w-4xl max-h-[94dvh] bg-slate-100 dark:bg-forest-950 rounded-3xl flex flex-col overflow-hidden shadow-2xl border border-slate-200 dark:border-forest-800">
+      <!-- Controles superiores (no se imprimen) -->
+      <div class="no-print bg-white dark:bg-forest-900 border-b border-slate-200 dark:border-forest-800 p-3.5 sm:p-4 space-y-3 shrink-0">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="w-8 h-8 rounded-xl bg-sky-500/15 text-sky-500 flex items-center justify-center shrink-0">
+              <i data-lucide="printer" class="w-4 h-4"></i>
+            </span>
+            <div>
+              <h3 class="text-sm sm:text-base font-extrabold leading-tight">Previsualización de Reporte Financiero</h3>
+              <p class="text-[10px] text-slate-500 dark:text-emerald-300/70">Revisa tu situación real antes de imprimir o guardar en PDF (formato A4)</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btn-do-print-report" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-forest-950 font-extrabold text-xs flex items-center gap-1.5 shadow-sm transition">
+              <i data-lucide="printer" class="w-4 h-4"></i>
+              <span>Imprimir / PDF</span>
+            </button>
+            <button id="btn-close-print-report" type="button" aria-label="Cerrar reporte" class="p-2 rounded-xl hover:bg-slate-200 dark:hover:bg-forest-800 transition">
+              <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <select id="rep-period-select" class="w-full bg-slate-100 dark:bg-forest-950 border border-slate-200 dark:border-forest-800 rounded-xl px-3 py-2 text-xs font-bold">
+            <option value="this_month">Mes actual</option>
+            <option value="prev_month">Mes anterior</option>
+            <option value="last_30">Últimos 30 días</option>
+            <option value="all">Todo el historial</option>
+          </select>
+          <select id="rep-account-select" class="w-full bg-slate-100 dark:bg-forest-950 border border-slate-200 dark:border-forest-800 rounded-xl px-3 py-2 text-xs font-bold"></select>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] font-semibold text-slate-600 dark:text-emerald-200/80">
+          <label class="inline-flex items-center gap-1.5 cursor-pointer"><input id="rep-sec-summary" type="checkbox" checked class="accent-emerald-500" /> Resumen y diagnóstico</label>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer"><input id="rep-sec-accounts" type="checkbox" checked class="accent-emerald-500" /> Saldos por cuenta</label>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer"><input id="rep-sec-categories" type="checkbox" checked class="accent-emerald-500" /> Gastos por categoría</label>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer"><input id="rep-sec-fixed" type="checkbox" checked class="accent-emerald-500" /> Fijos y deudas</label>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer"><input id="rep-sec-ledger" type="checkbox" checked class="accent-emerald-500" /> Detalle de movimientos</label>
+        </div>
+      </div>
+
+      <!-- Área de previsualización hoja A4 blanca -->
+      <div id="print-report-scroll" class="flex-1 overflow-y-auto p-3 sm:p-6 bg-slate-200/70 dark:bg-forest-950">
+        <article id="print-report-sheet" class="mx-auto max-w-[794px] bg-white text-slate-900 rounded-2xl shadow-lg border border-slate-300 p-5 sm:p-8 space-y-5 text-xs leading-relaxed">
+          <!-- Contenido renderizado dinámicamente -->
+        </article>
+      </div>
+    </div>
+  </div>
+
   <script>
     (() => {
       if (!window.lucide) window.lucide = { createIcons() {} };
@@ -1966,6 +2173,13 @@
         { id: 'otros_g', name: 'Otros', type: 'expense', icon: 'help-circle', color: '#64748b', monthlyBudget: 0, budgetMode: 'monthly' },
         { id: 'salario', name: 'Salario', type: 'income', icon: 'banknote', color: '#3b82f6', monthlyBudget: 0 },
         { id: 'recibos', name: 'Recibos Hon.', type: 'income', icon: 'file-text', color: '#0ea5e9', monthlyBudget: 0 },
+        { id: 'ventas_i', name: 'Ventas / Negocio', type: 'income', icon: 'shopping-bag', color: '#14b8a6', monthlyBudget: 0 },
+        { id: 'bonos_i', name: 'Bonos / CTS', type: 'income', icon: 'award', color: '#f59e0b', monthlyBudget: 0 },
+        { id: 'reembolso_i', name: 'Reembolso', type: 'income', icon: 'rotate-ccw', color: '#06b6d4', monthlyBudget: 0 },
+        { id: 'apoyo_i', name: 'Apoyo familiar', type: 'income', icon: 'heart-handshake', color: '#f43f5e', monthlyBudget: 0 },
+        { id: 'alquiler_i', name: 'Alquiler / Renta', type: 'income', icon: 'home', color: '#8b5cf6', monthlyBudget: 0 },
+        { id: 'premio_i', name: 'Premio / Cashback', type: 'income', icon: 'trophy', color: '#eab308', monthlyBudget: 0 },
+        { id: 'inversion_i', name: 'Inversiones', type: 'income', icon: 'trending-up', color: '#10b981', monthlyBudget: 0 },
         { id: 'regalo_i', name: 'Regalo', type: 'income', icon: 'gift', color: '#ec4899', monthlyBudget: 0 },
         { id: 'interes', name: 'Interés', type: 'income', icon: 'landmark', color: '#16a34a', monthlyBudget: 0 },
         { id: 'otros_i', name: 'Otros', type: 'income', icon: 'plus-circle', color: '#22c55e', monthlyBudget: 0 },
@@ -1996,7 +2210,7 @@
         }
       };
 
-      const TX_SUBTYPES_BY_CATEGORY = {"alimentacion": ["Almuerzo / Menú|comida hambre restaurante ejecutivo dia mediodia", "Desayuno|mañana pan cafe emoliente tamal hambre", "Cena|noche comida ligera hambre cenar", "Mercado / Abarrotes|compras verduras frutas despensa semanal cocina", "Supermercado|plaza vea tottus metro wong compras despensa", "Pollo a la brasa|polleria cena familia fin de semana comida", "Chifa / Comida china|arroz chaufa aeropuerto tallarin cena almuerzo", "Ceviche / Pescados y mariscos|marino almuerzo playa fin de semana", "Hamburguesa / Comida rápida|fast food bembos kfc mcdonalds noche", "Pizza / Pastas|italiana delivery amigos fin de semana cena", "Panadería / Pan del día|pan desayuno lonche bodega diario", "Frutas y verduras|mercado saludable frescas cocina despensa", "Carnes, pollo y embutidos|mercado proteina cocina compras", "Lácteos y huevos|leche queso yogurt desayuno despensa", "Arroz, menestras y granos|abarrotes cocina despensa mensual", "Agua embotellada / Bidón|bebida sed casa oficina diario", "Delivery / PedidosYa / Rappi|envio domicilio comida pedir casa", "Lonche / Merienda|tarde pan te cafe compartir", "Comida criolla|lomo saltado aji de gallina seco restaurante", "Salchipapa / Broaster|noche callejero rapido hambre", "Anticuchos / Parrilla|noche carne fin de semana calle", "Sánguche / Triple / Butifarra|rapido desayuno tarde oficina", "Comida vegetariana / Ensalada|saludable dieta ligero almuerzo", "Caldo de gallina / Sopa|noche frio madrugada comida", "Makizushi / Comida japonesa|sushi salida restaurante especial", "Tacos / Comida mexicana|salida cena amigos restaurante", "Bodega / Tienda de barrio|compras rapidas diario despensa", "Condimentos y aceite|cocina especias sal azucar abarrotes", "Conservas y enlatados|atun despensa emergencia cocina", "Bebidas para casa / Gaseosa|refresco jugo almuerzo mesa", "Desayuno en trabajo / Oficina|chamba mañana rapido", "Almuerzo laboral / Con colegas|trabajo oficina mediodia", "Comida de viaje / En ruta|carretera terminal bus pasaje", "Tamales / Humitas / Chicharrón|domingo desayuno tradicional", "Pescado fresco / Mercado|cocina proteina almuerzo", "Avena / Cereales / Granola|desayuno saludable mañana", "Menú económico / Pensión|diario trabajo ahorro comida", "Gasto corriente de comida|diario alimentacion basico"], "antojitos": ["Antojito / Snack del día|gasto hormiga dulce salado hambre", "Gasto hormiga|pequeño diario impulso moneda sencillo", "Helado / Cremolada|calor postre dulce verano paseo", "Postre / Torta / Pie|dulce pasteleria antojo tarde", "Gaseosa / Bebida fría|sed bodega refresco calle", "Jugo natural / Extracto|fruta mercado mañana saludable", "Galletas / Chocolates|dulce tienda oficina tarde", "Papas fritas / Chifles / Canchita|salado snack piqueo", "Empanada / Pastel salado|panaderia media mañana tarde", "Churro / Picarones / Mazamorra|dulce callejero tradicional tarde", "Raspadilla / Marciano|calor verano calle dulce", "Café al paso / Capuccino|despertar oficina tarde bebida", "Té / Emoliente / Quinua|mañana noche frio calle", "Caramelos / Chicles / Mentas|bodega pasaje sencillo hormiga", "Piqueo / Frutos secos|mani almendra pasas oficina", "Crepe / Waffle / Panqueque|postre dulce salida tarde", "Donut / Cupcake / Brownie|dulce antojo cafe", "Agua con gas / Energizante|bebida cansancio oficina estudio", "Bebida rehidratante / Sporade|sed calor deporte calle", "Yogurt bebible / Batido|media mañana rapido tienda", "Tamalito / Papa rellena al paso|calle hambre tarde rapido", "Choclo con queso / Habas|calle tradicional tarde paseo", "Gelatina / Flan / Arroz con leche|postre economico dulce", "Canchita / Combo dulce|pelicula casa tarde snack", "Sándwich rápido de tienda|tambo oxxo paso hambre", "Café frío / Frappé|verano dulce cafeteria", "Boba tea / Bubble tea|bebida dulce moda tarde", "Paleta / Chupete|calor dulce sencillo", "Tambo / Oxxo / Listo al paso|conveniencia rapido noche", "Panes dulces / Bizcocho|panaderia tarde lonche", "Fruta picada al paso|saludable calle calor", "Popcorn / Nachos|piqueo casa pelicula", "Cerveza artesanal / Trago al paso|viernes tarde relajo", "Golosinas varias|dulce tienda impulso", "Antojo nocturno|noche delivery hambre dulce", "Antojo en el trabajo|oficina chamba tarde"], "ropa": ["Ropa de segunda / Feria|economico cachina usado ahorro vestir", "Ropa nueva|tienda centro comercial vestir estreno", "Polos / Camisetas|basico diario vestir ropa", "Pantalón / Jean|vestir diario trabajo salida", "Zapatillas / Calzado deportivo|pies caminar correr vestir", "Zapatos formales / Oficina|trabajo vestir elegante", "Casaca / Chaqueta / Abrigo|frio invierno lluvia vestir", "Polera / Chompa / Buzo|frio casa comodo vestir", "Camisa / Blusa|trabajo oficina formal vestir", "Ropa interior / Medias|basico diario imprescindible", "Pijama / Ropa de casa|dormir descanso comodo", "Ropa deportiva / Gym|entrenar ejercicio shorts", "Short / Bermudas|verano calor comodo", "Sandalias / Ojotas|verano casa ducha playa", "Correa / Cinturón|accesorio formal pantalon", "Gorra / Sombrero / Chullo|sol frio accesorio cabeza", "Mochila / Bolso / Morral|trabajo laptop cargar viaje", "Billetera / Tarjetero|accesorio dinero personal", "Lentes de sol / Accesorios|sol moda verano", "Reloj / Pulsera / Joyería|accesorio estilo regalo", "Arreglo de ropa / Costura|sastre basta cierre reparar", "Teñido / Renovación de prenda|ropa ahorro cuidado", "Ropa de trabajo / Uniforme|chamba oficina laboral", "Ropa de lluvia / Poncho|altura sierra clima impermeable", "Ropa térmica / Primera capa|altura frio sierra viaje", "Botas / Borcegos / Calzado altura|trabajo campo lluvia sierra", "Ropa de gala / Evento|boda fiesta elegante terno", "Alquiler de terno / Vestido|evento fiesta matrimonio", "Gamarra / Compras al por mayor|economico lima vestir", "Compra online (Shein / Temu / MercadoLibre)|internet envio ropa", "Plantillas / Pasadores / Cuidado calzado|zapatillas mantenimiento", "Bufanda / Guantes|frio invierno altura", "Maleta / Equipaje|viaje ropa guardar", "Paraguas / Sombrilla|lluvia sol clima", "Oferta / Liquidación de tienda|descuento ahorro vestir", "Otros gastos de vestimenta|ropa accesorios"], "personal": ["Corte de pelo / Barbería|cabello peluqueria arreglarme estetica imagen", "Afeitado / Perfilado de barba|barberia rostro arreglarme imagen", "Jabones / Gel de baño|aseo ducha higiene limpieza personal", "Shampoo / Acondicionador|cabello ducha higiene aseo", "Pasta dental / Cepillo / Enjuague|boca dientes higiene aseo", "Desodorante / Antitranspirante|aseo diario higiene personal", "Perfume / Colonia / Loción|aroma estetica arreglarme salida", "Skincare / Crema facial|rostro piel cuidado estetica", "Bloqueador solar|sol piel altura cuidado diario", "Crema corporal / Manos|piel hidratacion cuidado", "Rasuradora / Cuchillas / Espuma|afeitado barba higiene", "Papel higiénico / Pañuelos|aseo baño higiene basico", "Lavandería / Lavado al peso|ropa limpia servicio semanal", "Lavado en seco / Tintorería|terno casaca delicado", "Manicure / Pedicure / Uñas|estetica arreglarme manos pies", "Cuidado de cejas / Depilación|estetica rostro arreglarme", "Tinte / Tratamiento capilar|cabello peluqueria estetica", "Gel / Cera / Peinado|cabello imagen diario", "Hilo dental / Cuidado bucal|dientes higiene salud", "Cortaúñas / Pinzas / Kit aseo|higiene personal herramientas", "Alcohol en gel / Toallitas húmedas|limpieza calle viaje", "Talco / Cuidado de pies|higiene calzado diario", "Bálsamo labial / Manteca de cacao|frio altura labios piel", "Masaje / Spa / Relajación|estres descanso bienestar cuerpo", "Sauna / Baños turcos|relajo descanso bienestar", "Planchado de ropa|servicio trabajo camisa", "Lustrado de zapatos|calzado trabajo imagen", "Espejo / Peine / Cepillo|arreglarme personal casa", "Toalla personal / Bata|baño ducha higiene", "Productos dermatológicos|piel acne receta cuidado", "Lentes de contacto / Líquido|ojos vista cuidado", "Estuche / Neceser de viaje|organizar aseo viaje", "Servicio de peluquería completo|corte lavado peinado", "Aseo rápido en viaje / Ducha terminal|viaje ruta higiene", "Repuesto de aseo mensual|higiene bodega farmacia", "Otro cuidado personal|imagen bienestar higiene"], "familia": ["Apoyo mensual a mamá|mama mensualidad casa ayuda fijo", "Pago a familiar (cuota)|deuda familiar mensualidad compromiso", "Adelanto de cuota familiar|adelanto familiar deuda pago", "Compras para casa / mamá|mercado abarrotes hogar familia", "Apoyo a papá|papa ayuda mensualidad familia", "Apoyo a hermanos / sobrinos|familia ayuda estudios", "Medicinas para mamá / familia|salud padres farmacia apoyo", "Almuerzo familiar / Domingo|comida juntos padres salida", "Recibos de casa familiar (luz/agua)|servicios hogar padres", "Internet / Cable de casa familiar|servicios hogar padres", "Gas / Balón de gas familiar|cocina hogar padres", "Regalo cumpleaños familiar|fiesta celebracion mama papa", "Préstamo a familiar|ayuda dinero devolucion", "Emergencia familiar|urgencia imprevisto salud apoyo", "Pasajes para familiar|transporte viaje visita", "Ropa / Calzado para mamá o familia|regalo vestir padres", "Útiles / Estudios de familiar|colegio universidad apoyo", "Aporte a reunión / Fiesta familiar|celebracion comida compartir", "Cena navideña / Festividades|diciembre celebracion familia", "Día de la Madre / Día del Padre|regalo especial celebracion", "Mantenimiento casa familiar|reparacion hogar padres", "Compra de electrodoméstico familiar|hogar cocina apoyo", "Recarga celular a mamá / familiar|linea saldo comunicacion", "Consulta médica de familiar|doctor clinica padres", "Transporte / Taxi para mamá|movilidad cuidado padres", "Mascota familiar (comida/vet)|perro gato hogar", "Envío de dinero / Remesa familiar|yape transferencia apoyo", "Ahorro conjunto familiar|meta fondo familia", "Pago de trámites de familiar|documentos gestion apoyo", "Cuidado / Cuidador familiar|apoyo adulto mayor", "Fruta / Pan / Detalle al visitar|visita padres compartir", "Cuota pendiente regularizada|atraso deuda familiar", "Aporte voluntario extraordinario|ayuda extra familia", "Salida / Paseo familiar|fin de semana juntos", "Otros apoyos familiares|familia hogar ayuda"], "salud": ["Medicinas / Farmacia|medicas pastilla jarabe botica receta enfermo dolor", "Consulta médica general|doctor clinica enfermo chequeo", "Consulta especialista|cardiologo dermatologo trauma doctor", "Análisis de sangre / Laboratorio|examenes chequeo diagnostico", "Emergencia / Urgencia médica|hospital clinica accidente dolor", "Odontología / Dentista|dientes muela limpieza curacion dolor", "Vitaminas / Suplementos|defensas energia salud preventivo", "Analgésicos / Antigripales|gripe fiebre dolor cabeza resfrio", "Lentes ópticos / Oftalmología|ojos vista medida anteojos", "Fisioterapia / Rehabilitación|espalda lesion musculo dolor", "Psicología / Terapia|salud mental estres ansiedad bienestar", "Vacunas / Inmunización|prevencion clinica salud", "Radiografía / Ecografía / Resonancia|imagenes diagnostico examen", "Botiquín / Curitas / Alcohol|primeros auxilios casa", "Mascarillas / Guantes médicos|prevencion proteccion", "Seguro de salud / EPS / SIS|poliza cobertura mensual", "Medicinas para el mal de altura|soroche sierra viaje pastilla", "Pastillas estomacales / Digestivos|dolor estomago comida", "Antibióticos con receta|infeccion doctor farmacia", "Gotas oculares / Lágrimas|ojos pantalla cansancio", "Toma de presión / Glucosa|control chequeo farmacia", "Nutricionista / Plan alimenticio|dieta peso salud", "Inyectables / Tópico|enfermeria ampolla dolor", "Ortopedia / Plantillas / Faja|espalda rodilla postura", "Productos naturales / Hierbas|medicina natural te", "Test rápido / Prueba médica|diagnostico control", "Copago de clínica|seguro atencion consulta", "Ambulancia / Traslado médico|emergencia urgencia", "Cuidado de heridas / Gasas|accidente curacion", "Jarabe para la tos / Garganta|resfrio frio clima", "Antialérgicos|alergia polvo clima farmacia", "Termómetro / Oxímetro|equipo medico casa", "Chequeo preventivo anual|examenes control general", "Otros gastos de salud|medico clinica bienestar"], "casa": ["Alquiler / Cuarto / Departamento|renta mensual vivienda techo", "Recibo de luz / Electricidad|servicio mensual casa recibo", "Recibo de agua|servicio mensual casa recibo", "Internet hogar / WiFi / Fibra|servicio mensual conexion trabajo", "Gas natural / Balón de gas|cocina servicio hogar", "Mantenimiento / Condominio|edificio cuota mensual vivienda", "Productos de limpieza / Detergente|aseo hogar lejía escoba", "Ferretería / Reparaciones|arreglo foco enchufe caño", "Gasfitería / Electricista|tecnico reparacion arreglo hogar", "Muebles / Silla / Escritorio|decoracion cuarto trabajo", "Ropa de cama / Sábanas / Frazadas|dormitorio frio descanso", "Utensilios de cocina / Ollas|cocinar platos cubiertos", "Electrodomésticos / Licuadora|cocina equipo hogar", "Focos LED / Extensión / Pilas|electricidad iluminacion", "Cerrajería / Copia de llaves|puerta seguridad llave", "Pintura / Mejora del cuarto|remodelacion arreglo pared", "Organizadores / Cajas / Perchas|orden cuarto ropa", "Tacho / Bolsas de basura|limpieza hogar diario", "Plantas / Jardinería|decoracion hogar maceta", "Alarma / Seguridad hogar|candado camara proteccion", "Mudanza / Flete / Transporte|cambio casa traslado", "Arbitrios / Impuesto predial|municipalidad vivienda", "TV Cable / Antena|television entretenimiento hogar", "Cortinas / Alfombra|decoracion cuarto ventana", "Ventilador / Calefactor|clima calor frio cuarto", "Filtro de agua / Purificador|agua cocina salud", "Servilletas / Papel toalla|cocina mesa limpieza", "Insecticida / Fumigación|plagas limpieza hogar", "Almohada / Colchón|dormir descanso cama", "Herramientas básicas|destornillador martillo arreglo", "Decoración / Cuadros / Lámpara|ambiente cuarto", "Garantía de alquiler|deposito contrato vivienda", "Otros gastos del hogar|casa vivienda mantenimiento"], "transporte": ["Pasaje diario (Combi / Bus / Micro)|movilidad trabajo rutina diario", "Mototaxi|corto barrio rapido movilidad", "Taxi / Uber / InDrive / DiDi|app movilidad noche rapido", "Colectivo / Auto compartido|ruta rapido trabajo ciudad", "Metropolitano / Corredor / Tren|lima tarjeta recarga pasaje", "Pasaje interprovincial / Bus viaje|viajar carretera terminal provincia", "Gasolina / Combustible|auto moto grifo tanque", "Mantenimiento moto / auto|taller aceite mecanico", "Lavado de vehículo|auto moto limpieza", "Estacionamiento / Cochera|parqueo auto moto", "Peaje / Carretera|viaje ruta autopista", "SOAT / Seguro vehicular|documento obligatorio moto auto", "Revisión técnica / Trámites|vehiculo legal brevete", "Llantas / Parchado / Repuestos|taller emergencia vehiculo", "Bicicleta / Mantenimiento bici|pedalear movilidad ahorro", "Scooter / Movilidad eléctrica|ciudad corto rapido", "Encomienda / Envío de paquete|shalom olva flores carga", "Pasaje aéreo / Vuelo|avion viaje aeropuerto", "Traslado al aeropuerto / Terminal|taxi maleta viaje", "Recarga tarjeta de transporte|metropolitano tren pasaje", "Pasaje por trabajo / Campo|ruta obra zona altura", "Movilidad nocturna|noche seguro regreso casa", "Alquiler de vehículo / Moto|viaje temporal", "Casco / Guantes / Accesorios moto|seguridad manejo", "Multa / Papeleta de tránsito|transito pago", "Ferry / Bote / Transporte rural|viaje provincia", "Propina / Ayuda equipaje|terminal viaje", "Otros gastos de transporte|movilidad pasaje viaje"], "rutina": ["Línea celular / Plan móvil|entel claro movistar bitel mensual recibo", "Plan de Google (One / Gemini)|nube almacenamiento suscripcion dia 16", "Spotify / Música streaming|musica suscripcion mensual dia 20 entretenimiento", "Recarga prepago / Paquete datos|internet celular saldo", "Gimnasio / Membresía gym|ejercicio deporte salud mensual", "Suscripción IA / ChatGPT / Apps|herramientas productividad mensual", "iCloud / OneDrive / Nube|almacenamiento respaldo archivos", "Dominio / Hosting / Web|servidor proyecto tecnologia", "Software / Licencias / Office|trabajo computadora programas", "YouTube Premium|video musica sin anuncios entretenimiento", "Netflix / Disney+ / Prime / Max|peliculas series streaming entretenimiento", "Crunchyroll / Anime|series entretenimiento suscripcion", "Deporte / Cancha / Fulbito|amigos ejercicio futbol semanal", "Natación / Artes marciales / Yoga|disciplina salud mensual", "Suplementos deportivos / Proteína|gym entrenamiento", "Recarga de agua / Bidón semanal|oficina casa rutina", "Café diario de rutina|mañana trabajo habito", "Periódico / Revista / Newsletter|lectura noticias suscripcion", "Servicio de correo / Mensajería|envio documentos", "Membresía club / Asociación|cuota mensual grupo", "Seguro de celular / Dispositivo|proteccion mensual", "Backup / Antivirus|seguridad pc celular", "Apps de productividad / Notion|organizacion mensual", "Cuota fija recurrente|mensualidad servicio programado", "Fotocopias / Impresiones de rutina|oficina documentos", "Lavado semanal / Rutina|aseo semanal", "Estacionamiento mensual|cochera abono", "Pensión de almuerzo mensual|comida abono trabajo", "Otros servicios y suscripciones|mensualidad fijo"], "ocio": ["Cine / Entradas|pelicula entretenimiento diversion salida finde cineplanet cinemark", "Canchita / Combo de cine|pelicula entretenimiento snack dulce cine", "Salida con amigos / Reunión|diversion entretenimiento finde compartir", "Concierto / Show / Festival|musica vivo entretenimiento evento entrada", "Teatro / Stand-up / Comedia|cultura entretenimiento diversion entrada", "Videojuegos / Steam / PlayStation|gamer entretenimiento juego consola pc", "Recarga de juegos móviles|free fire roblox clash entretenimiento", "Bar / Tragos / Cervezas|noche amigos diversion salida finde", "Discoteca / Fiesta / Entrada|baile noche diversion amigos", "Billar / Bowling / Juegos de mesa|diversion amigos entretenimiento tarde", "Viaje / Escapada de fin de semana|turismo paseo descanso diversion", "Hotel / Hospedaje turístico|viaje vacaciones descanso", "Tours / Entradas turísticas / Museo|turismo cultura paseo entretenimiento", "Playa / Piscina / Club campestre|verano descanso paseo diversion", "Parque de diversiones / Feria|entretenimiento juegos familia", "Restaurante especial / Celebración|salida pareja amigos comida", "Cita / Salida en pareja|romantico entretenimiento cena cine", "Streaming / Películas alquiladas|entretenimiento casa noche", "Karaoke / Música con amigos|diversion noche cantar", "Camping / Trekking / Aventura|naturaleza viaje paseo", "Libros de ocio / Cómics / Manga|lectura pasatiempo entretenimiento", "Hobby / Coleccionables / Arte|pasatiempo entretenimiento manualidad", "Fotografía / Accesorios cámara|hobby creatividad paseo", "Instrumento musical / Accesorios|musica hobby pasatiempo", "Apuesta recreativa / Lotería / Tinka|suerte juego entretenimiento", "Evento deportivo / Estadio|futbol partido entrada entretenimiento", "Alquiler de cancha / Fulbito|amigos diversion deporte", "Parrillada / Reunión en casa|amigos comida compartir", "Souvenirs / Recuerdos de viaje|turismo regalo paseo", "Café / Heladería de paseo|tarde salida relajo", "Exposición / Galería / Feria libro|cultura entretenimiento", "Escape room / Realidad virtual|juegos diversion amigos", "Paintball / Karting / Aventura|adrenalina amigos diversion", "Otros gastos de entretenimiento|ocio diversion pasatiempo"], "cafe": ["Café pasado / Americano|mañana despertar oficina cafeteria", "Capuccino / Latte|leche espuma cafeteria tarde", "Espresso / Doble|energia trabajo estudio", "Café frío / Iced Latte / Frappé|verano calor dulce cafeteria", "Café molido / En grano para casa|despensa hogar cafetera", "Té / Infusión / Manzanilla|tarde frio relajo", "Chocolate caliente|frio invierno altura dulce", "Empanada / Sandwich de cafetería|acompañamiento tarde hambre", "Torta / Cake / Croissant|panaderia dulce cafeteria", "Starbucks / Cafetería de especialidad|salida trabajo reunion", "Café con reunión de trabajo|clientes oficina networking", "Jugo natural / Batido|cafeteria saludable mañana", "Moka / Macchiato|dulce cafe tarde", "Café al paso / Kiosco|rapido economico mañana", "Té chai / Matcha|bebida cafeteria tendencia", "Pan con palta / Tostadas|desayuno brunch cafeteria", "Brunch de fin de semana|desayuno almuerzo salida", "Termo / Taza / Filtros de café|accesorios casa oficina", "Otros gastos de cafetería|cafe bebida tarde"], "educacion": ["Curso online / Udemy / Platzi / Coursera|aprender capacitacion estudio", "Universidad / Pensión / Matrícula|carrera facultad mensualidad", "Tesis / Asesoría / Trámites de grado|ucss titulacion investigacion", "Libros técnicos / Académicos|estudio lectura biblioteca", "Cuadernos / Lapiceros / Útiles|papeleria estudio oficina", "Fotocopias / Impresiones / Anillados|documentos universidad estudio", "Diplomado / Especialización|posgrado carrera mejora", "Taller / Seminario / Congreso|capacitacion evento profesional", "Clases de idiomas / Inglés|academia idioma mensualidad", "Certificación profesional / Examen|titulo acreditacion trabajo", "Software educativo / Apps de estudio|herramientas aprendizaje", "Tutoría / Clases particulares|profesor refuerzo estudio", "Materiales de proyecto / Maqueta|practica laboratorio trabajo", "Derecho de examen / Constancias|tramite universidad certificado", "Biblioteca / Suscripción académica|investigacion papers", "Mochila / Cartuchera / Accesorios estudio|utiles universidad", "Audífonos / Micrófono para clases|virtual zoom estudio", "Seminario contable / Tributario / SUNAT|contabilidad actualizacion", "Curso de programación / Tecnología|codigo desarrollo software", "Otros gastos de educación|estudio capacitacion aprender"], "regalos": ["Cumpleaños de amigo / colega|fiesta detalle celebracion", "Cumpleaños familiar|mama papa hermano celebracion", "Regalo de pareja / Aniversario|romantico detalle sorpresa", "Flores / Ramo / Peluche|detalle romantico mama", "Navidad / Intercambio / Amigo secreto|diciembre fiesta regalo", "Día de la Madre / Día del Padre|detalle especial padres", "Matrimonio / Baby shower|evento celebracion obsequio", "Graduación / Logro profesional|felicitacion detalle", "Chocolates / Caja de regalo|dulce detalle rapido", "Tarjeta de regalo / Gift card|practico compras detalle", "Envoltura / Bolsa / Tarjeta|presentacion regalo", "Invitación a comer / Invitar café|cortesia compartir detalle", "Donación / Caridad / Apoyo social|ayuda voluntariado iglesia", "Colecta de oficina / Trabajo|compañeros cumpleaños", "Detalle para niños / Juguetes|sobrinos familia regalo", "Envío / Delivery de regalo|sorpresa domicilio", "Otros regalos y detalles|obsequio celebracion"], "otros_g": ["Gasto corriente general|varios diario imprevisto", "Pago de deuda / Cuota préstamo|banco financiera caja mensual", "Pago tarjeta de crédito (CMR / otros)|falabella cuota mensual tarjeta", "Ahorro a Alcancía / Fondo emergencia|guardar reserva meta", "Descuento AFP / Retención|planilla jubilacion aporte", "Impuestos / SUNAT / Tributos|renta declaracion fiscal", "Préstamo otorgado a tercero|prestar dinero por cobrar", "Inversión / Capital / Fondo mutuo|ahorro rendimiento bolsa", "Comisión bancaria / Mantenimiento|banco transferencia itf", "Trámites RENIEC / DNI / Notaría|documentos legal certificacion", "Trámites municipales / Licencia|gestion papeleo", "Accesorios celular / Cable / Cargador|tecnologia funda mica", "Reparación celular / Laptop / PC|tecnico pantalla mantenimiento", "Tecnología / Gadget / Audífonos|electronica compra equipo", "Papelería / Sellos / Oficina|trabajo administrativo", "Envío de documentos / Courier|correo tramite envio", "Mascota / Veterinaria / Comida|perro gato cuidado", "Donación / Diezmo / Voluntariado|iglesia comunidad apoyo", "Imprevisto / Emergencia varia|urgencia inesperado", "Compra de dólares / Cambio divisa|tipo de cambio ahorro", "Multa / Mora / Penalidad|retraso pago", "Ajuste de caja / Diferencia de saldo|cuadre arqueo", "Servicio técnico vario|reparacion arreglo", "Otros gastos varios|general miscelaneo"], "salario": ["Quincena (Planilla)|dia 15 sueldo adelanto trabajo 600", "Fin de mes (Neto - AFP)|dia 30 sueldo planilla descuento afp", "Sueldo neto mensual (Planilla)|pago mensual trabajo salario", "Adelanto de sueldo|anticipo quincena trabajo", "Horas extras / Turno adicional|trabajo extra pago adicional", "Bono de productividad / Desempeño|premio meta trabajo", "Comisiones por ventas / Metas|incentivo trabajo extra", "Gratificación Julio|fiestas patrias bono planilla", "Gratificación Diciembre|navidad bono planilla", "CTS (Mayo / Noviembre)|compensacion tiempo servicios", "Utilidades anuales|empresa reparto bono", "Asignación familiar|planilla beneficio mensual", "Viáticos / Movilidad laboral|trabajo campo altura reembolso", "Vacaciones pagadas / Truncas|descanso liquidacion", "Reintegro de planilla|ajuste pago pendiente", "Bono escolaridad / Especial|beneficio laboral", "Liquidación de beneficios|cese trabajo pago", "Otro ingreso salarial|planilla trabajo sueldo"], "recibos": ["Recibo por honorarios (RxH)|independiente servicio profesional sunat", "Proyecto freelance / Diseño / Web|trabajo independiente extra cliente", "Asesoría contable / Tributaria|servicio profesional cliente", "Producción audiovisual / Video / Foto|edicion camara freelance cliente", "Desarrollo de app / Sistema|software programacion cliente", "Consultoría / Auditoría|servicio tecnico empresa", "Clases / Taller / Ponencia|capacitacion enseñanza pago", "Diseño gráfico / Branding / Logo|creativo cliente freelance", "Mantenimiento técnico / Soporte TI|computadora red cliente", "Adelanto de proyecto (50%)|anticipo cliente contrato", "Saldo final de proyecto|cierre entrega cliente", "Comisión por referencia / Corretaje|intermediacion cliente", "Servicio eventual / Cachuelo|trabajo puntual extra", "Otro ingreso por honorarios|rxh independiente"], "regalo_i": ["Regalo familiar|mama papa familia obsequio", "Regalo de cumpleaños|fiesta celebracion dinero", "Propina / Aguinaldo|extra detalle obsequio", "Apoyo económico recibido|ayuda familia transferencia", "Premio / Sorteo / Concurso|ganado suerte premio", "Regalo navideño|diciembre familia", "Beca / Estímulo académico|estudio premio", "Otro regalo recibido|obsequio dinero"], "interes": ["Interés cuenta de ahorros|banco caja rendimiento mensual", "Interés depósito a plazo fijo|caja ica huancayo piura rendimiento", "Rendimiento fondo mutuo / Inversión|bolsa ganancia capital", "Cashback / Reembolso tarjeta|cmr puntos descuento retorno", "Dividendos / Ganancia financiera|inversion renta", "Interés por préstamo cobrado|ganancia prestamo", "Diferencia de tipo de cambio|dolares ganancia cambio", "Otro interés o rendimiento|financiero ganancia"], "otros_i": ["Devolución / Reembolso de gasto|retorno dinero compra", "Préstamo cobrado|devolucion dinero prestado", "Venta de artículo usado|segunda mano marketplace venta", "Venta de producto / Emprendimiento|negocio comercio ganancia", "Reembolso de viáticos / Trabajo|empresa devolucion gastos", "Transferencia recibida (Yape / Plin)|ingreso cuenta bcp", "Devolución de impuestos (SUNAT)|saldo a favor renta", "Bono estatal / Subsidio|apoyo gobierno", "Retiro de AFP / CTS|fondo disponible", "Ajuste positivo de saldo|cuadre arqueo caja", "Ingreso extraordinario|eventual unico", "Otro ingreso vario|general miscelaneo"]};
+      const TX_SUBTYPES_BY_CATEGORY = {"alimentacion": ["Almuerzo / Menú|comida hambre restaurante ejecutivo dia mediodia", "Desayuno|mañana pan cafe emoliente tamal hambre", "Cena|noche comida ligera hambre cenar", "Mercado / Abarrotes|compras verduras frutas despensa semanal cocina", "Supermercado|plaza vea tottus metro wong compras despensa", "Pollo a la brasa|polleria cena familia fin de semana comida", "Chifa / Comida china|arroz chaufa aeropuerto tallarin cena almuerzo", "Ceviche / Pescados y mariscos|marino almuerzo playa fin de semana", "Hamburguesa / Comida rápida|fast food bembos kfc mcdonalds noche", "Pizza / Pastas|italiana delivery amigos fin de semana cena", "Panadería / Pan del día|pan desayuno lonche bodega diario", "Frutas y verduras|mercado saludable frescas cocina despensa", "Carnes, pollo y embutidos|mercado proteina cocina compras", "Lácteos y huevos|leche queso yogurt desayuno despensa", "Arroz, menestras y granos|abarrotes cocina despensa mensual", "Agua embotellada / Bidón|bebida sed casa oficina diario", "Delivery / PedidosYa / Rappi|envio domicilio comida pedir casa", "Lonche / Merienda|tarde pan te cafe compartir", "Comida criolla|lomo saltado aji de gallina seco restaurante", "Salchipapa / Broaster|noche callejero rapido hambre", "Anticuchos / Parrilla|noche carne fin de semana calle", "Sánguche / Triple / Butifarra|rapido desayuno tarde oficina", "Comida vegetariana / Ensalada|saludable dieta ligero almuerzo", "Caldo de gallina / Sopa|noche frio madrugada comida", "Makizushi / Comida japonesa|sushi salida restaurante especial", "Tacos / Comida mexicana|salida cena amigos restaurante", "Bodega / Tienda de barrio|compras rapidas diario despensa", "Condimentos y aceite|cocina especias sal azucar abarrotes", "Conservas y enlatados|atun despensa emergencia cocina", "Bebidas para casa / Gaseosa|refresco jugo almuerzo mesa", "Desayuno en trabajo / Oficina|chamba mañana rapido", "Almuerzo laboral / Con colegas|trabajo oficina mediodia", "Comida de viaje / En ruta|carretera terminal bus pasaje", "Tamales / Humitas / Chicharrón|domingo desayuno tradicional", "Pescado fresco / Mercado|cocina proteina almuerzo", "Avena / Cereales / Granola|desayuno saludable mañana", "Menú económico / Pensión|diario trabajo ahorro comida", "Gasto corriente de comida|diario alimentacion basico"], "antojitos": ["Antojito / Snack del día|gasto hormiga dulce salado hambre", "Gasto hormiga|pequeño diario impulso moneda sencillo", "Helado / Cremolada|calor postre dulce verano paseo", "Postre / Torta / Pie|dulce pasteleria antojo tarde", "Gaseosa / Bebida fría|sed bodega refresco calle", "Jugo natural / Extracto|fruta mercado mañana saludable", "Galletas / Chocolates|dulce tienda oficina tarde", "Papas fritas / Chifles / Canchita|salado snack piqueo", "Empanada / Pastel salado|panaderia media mañana tarde", "Churro / Picarones / Mazamorra|dulce callejero tradicional tarde", "Raspadilla / Marciano|calor verano calle dulce", "Café al paso / Capuccino|despertar oficina tarde bebida", "Té / Emoliente / Quinua|mañana noche frio calle", "Caramelos / Chicles / Mentas|bodega pasaje sencillo hormiga", "Piqueo / Frutos secos|mani almendra pasas oficina", "Crepe / Waffle / Panqueque|postre dulce salida tarde", "Donut / Cupcake / Brownie|dulce antojo cafe", "Agua con gas / Energizante|bebida cansancio oficina estudio", "Bebida rehidratante / Sporade|sed calor deporte calle", "Yogurt bebible / Batido|media mañana rapido tienda", "Tamalito / Papa rellena al paso|calle hambre tarde rapido", "Choclo con queso / Habas|calle tradicional tarde paseo", "Gelatina / Flan / Arroz con leche|postre economico dulce", "Canchita / Combo dulce|pelicula casa tarde snack", "Sándwich rápido de tienda|tambo oxxo paso hambre", "Café frío / Frappé|verano dulce cafeteria", "Boba tea / Bubble tea|bebida dulce moda tarde", "Paleta / Chupete|calor dulce sencillo", "Tambo / Oxxo / Listo al paso|conveniencia rapido noche", "Panes dulces / Bizcocho|panaderia tarde lonche", "Fruta picada al paso|saludable calle calor", "Popcorn / Nachos|piqueo casa pelicula", "Cerveza artesanal / Trago al paso|viernes tarde relajo", "Golosinas varias|dulce tienda impulso", "Antojo nocturno|noche delivery hambre dulce", "Antojo en el trabajo|oficina chamba tarde"], "ropa": ["Ropa de segunda / Feria|economico cachina usado ahorro vestir", "Ropa nueva|tienda centro comercial vestir estreno", "Polos / Camisetas|basico diario vestir ropa", "Pantalón / Jean|vestir diario trabajo salida", "Zapatillas / Calzado deportivo|pies caminar correr vestir", "Zapatos formales / Oficina|trabajo vestir elegante", "Casaca / Chaqueta / Abrigo|frio invierno lluvia vestir", "Polera / Chompa / Buzo|frio casa comodo vestir", "Camisa / Blusa|trabajo oficina formal vestir", "Ropa interior / Medias|basico diario imprescindible", "Pijama / Ropa de casa|dormir descanso comodo", "Ropa deportiva / Gym|entrenar ejercicio shorts", "Short / Bermudas|verano calor comodo", "Sandalias / Ojotas|verano casa ducha playa", "Correa / Cinturón|accesorio formal pantalon", "Gorra / Sombrero / Chullo|sol frio accesorio cabeza", "Mochila / Bolso / Morral|trabajo laptop cargar viaje", "Billetera / Tarjetero|accesorio dinero personal", "Lentes de sol / Accesorios|sol moda verano", "Reloj / Pulsera / Joyería|accesorio estilo regalo", "Arreglo de ropa / Costura|sastre basta cierre reparar", "Teñido / Renovación de prenda|ropa ahorro cuidado", "Ropa de trabajo / Uniforme|chamba oficina laboral", "Ropa de lluvia / Poncho|altura sierra clima impermeable", "Ropa térmica / Primera capa|altura frio sierra viaje", "Botas / Borcegos / Calzado altura|trabajo campo lluvia sierra", "Ropa de gala / Evento|boda fiesta elegante terno", "Alquiler de terno / Vestido|evento fiesta matrimonio", "Gamarra / Compras al por mayor|economico lima vestir", "Compra online (Shein / Temu / MercadoLibre)|internet envio ropa", "Plantillas / Pasadores / Cuidado calzado|zapatillas mantenimiento", "Bufanda / Guantes|frio invierno altura", "Maleta / Equipaje|viaje ropa guardar", "Paraguas / Sombrilla|lluvia sol clima", "Oferta / Liquidación de tienda|descuento ahorro vestir", "Otros gastos de vestimenta|ropa accesorios"], "personal": ["Corte de pelo / Barbería|cabello peluqueria arreglarme estetica imagen", "Afeitado / Perfilado de barba|barberia rostro arreglarme imagen", "Jabones / Gel de baño|aseo ducha higiene limpieza personal", "Shampoo / Acondicionador|cabello ducha higiene aseo", "Pasta dental / Cepillo / Enjuague|boca dientes higiene aseo", "Desodorante / Antitranspirante|aseo diario higiene personal", "Perfume / Colonia / Loción|aroma estetica arreglarme salida", "Skincare / Crema facial|rostro piel cuidado estetica", "Bloqueador solar|sol piel altura cuidado diario", "Crema corporal / Manos|piel hidratacion cuidado", "Rasuradora / Cuchillas / Espuma|afeitado barba higiene", "Papel higiénico / Pañuelos|aseo baño higiene basico", "Lavandería / Lavado al peso|ropa limpia servicio semanal", "Lavado en seco / Tintorería|terno casaca delicado", "Manicure / Pedicure / Uñas|estetica arreglarme manos pies", "Cuidado de cejas / Depilación|estetica rostro arreglarme", "Tinte / Tratamiento capilar|cabello peluqueria estetica", "Gel / Cera / Peinado|cabello imagen diario", "Hilo dental / Cuidado bucal|dientes higiene salud", "Cortaúñas / Pinzas / Kit aseo|higiene personal herramientas", "Alcohol en gel / Toallitas húmedas|limpieza calle viaje", "Talco / Cuidado de pies|higiene calzado diario", "Bálsamo labial / Manteca de cacao|frio altura labios piel", "Masaje / Spa / Relajación|estres descanso bienestar cuerpo", "Sauna / Baños turcos|relajo descanso bienestar", "Planchado de ropa|servicio trabajo camisa", "Lustrado de zapatos|calzado trabajo imagen", "Espejo / Peine / Cepillo|arreglarme personal casa", "Toalla personal / Bata|baño ducha higiene", "Productos dermatológicos|piel acne receta cuidado", "Lentes de contacto / Líquido|ojos vista cuidado", "Estuche / Neceser de viaje|organizar aseo viaje", "Servicio de peluquería completo|corte lavado peinado", "Aseo rápido en viaje / Ducha terminal|viaje ruta higiene", "Repuesto de aseo mensual|higiene bodega farmacia", "Otro cuidado personal|imagen bienestar higiene"], "familia": ["Apoyo mensual a mamá|mama mensualidad casa ayuda fijo", "Pago a familiar (cuota)|deuda familiar mensualidad compromiso", "Adelanto de cuota familiar|adelanto familiar deuda pago", "Compras para casa / mamá|mercado abarrotes hogar familia", "Apoyo a papá|papa ayuda mensualidad familia", "Apoyo a hermanos / sobrinos|familia ayuda estudios", "Medicinas para mamá / familia|salud padres farmacia apoyo", "Almuerzo familiar / Domingo|comida juntos padres salida", "Recibos de casa familiar (luz/agua)|servicios hogar padres", "Internet / Cable de casa familiar|servicios hogar padres", "Gas / Balón de gas familiar|cocina hogar padres", "Regalo cumpleaños familiar|fiesta celebracion mama papa", "Préstamo a familiar|ayuda dinero devolucion", "Emergencia familiar|urgencia imprevisto salud apoyo", "Pasajes para familiar|transporte viaje visita", "Ropa / Calzado para mamá o familia|regalo vestir padres", "Útiles / Estudios de familiar|colegio universidad apoyo", "Aporte a reunión / Fiesta familiar|celebracion comida compartir", "Cena navideña / Festividades|diciembre celebracion familia", "Día de la Madre / Día del Padre|regalo especial celebracion", "Mantenimiento casa familiar|reparacion hogar padres", "Compra de electrodoméstico familiar|hogar cocina apoyo", "Recarga celular a mamá / familiar|linea saldo comunicacion", "Consulta médica de familiar|doctor clinica padres", "Transporte / Taxi para mamá|movilidad cuidado padres", "Mascota familiar (comida/vet)|perro gato hogar", "Envío de dinero / Remesa familiar|yape transferencia apoyo", "Ahorro conjunto familiar|meta fondo familia", "Pago de trámites de familiar|documentos gestion apoyo", "Cuidado / Cuidador familiar|apoyo adulto mayor", "Fruta / Pan / Detalle al visitar|visita padres compartir", "Cuota pendiente regularizada|atraso deuda familiar", "Aporte voluntario extraordinario|ayuda extra familia", "Salida / Paseo familiar|fin de semana juntos", "Otros apoyos familiares|familia hogar ayuda"], "salud": ["Medicinas / Farmacia|medicas pastilla jarabe botica receta enfermo dolor", "Consulta médica general|doctor clinica enfermo chequeo", "Consulta especialista|cardiologo dermatologo trauma doctor", "Análisis de sangre / Laboratorio|examenes chequeo diagnostico", "Emergencia / Urgencia médica|hospital clinica accidente dolor", "Odontología / Dentista|dientes muela limpieza curacion dolor", "Vitaminas / Suplementos|defensas energia salud preventivo", "Analgésicos / Antigripales|gripe fiebre dolor cabeza resfrio", "Lentes ópticos / Oftalmología|ojos vista medida anteojos", "Fisioterapia / Rehabilitación|espalda lesion musculo dolor", "Psicología / Terapia|salud mental estres ansiedad bienestar", "Vacunas / Inmunización|prevencion clinica salud", "Radiografía / Ecografía / Resonancia|imagenes diagnostico examen", "Botiquín / Curitas / Alcohol|primeros auxilios casa", "Mascarillas / Guantes médicos|prevencion proteccion", "Seguro de salud / EPS / SIS|poliza cobertura mensual", "Medicinas para el mal de altura|soroche sierra viaje pastilla", "Pastillas estomacales / Digestivos|dolor estomago comida", "Antibióticos con receta|infeccion doctor farmacia", "Gotas oculares / Lágrimas|ojos pantalla cansancio", "Toma de presión / Glucosa|control chequeo farmacia", "Nutricionista / Plan alimenticio|dieta peso salud", "Inyectables / Tópico|enfermeria ampolla dolor", "Ortopedia / Plantillas / Faja|espalda rodilla postura", "Productos naturales / Hierbas|medicina natural te", "Test rápido / Prueba médica|diagnostico control", "Copago de clínica|seguro atencion consulta", "Ambulancia / Traslado médico|emergencia urgencia", "Cuidado de heridas / Gasas|accidente curacion", "Jarabe para la tos / Garganta|resfrio frio clima", "Antialérgicos|alergia polvo clima farmacia", "Termómetro / Oxímetro|equipo medico casa", "Chequeo preventivo anual|examenes control general", "Otros gastos de salud|medico clinica bienestar"], "casa": ["Alquiler / Cuarto / Departamento|renta mensual vivienda techo", "Recibo de luz / Electricidad|servicio mensual casa recibo", "Recibo de agua|servicio mensual casa recibo", "Internet hogar / WiFi / Fibra|servicio mensual conexion trabajo", "Gas natural / Balón de gas|cocina servicio hogar", "Mantenimiento / Condominio|edificio cuota mensual vivienda", "Productos de limpieza / Detergente|aseo hogar lejía escoba", "Ferretería / Reparaciones|arreglo foco enchufe caño", "Gasfitería / Electricista|tecnico reparacion arreglo hogar", "Muebles / Silla / Escritorio|decoracion cuarto trabajo", "Ropa de cama / Sábanas / Frazadas|dormitorio frio descanso", "Utensilios de cocina / Ollas|cocinar platos cubiertos", "Electrodomésticos / Licuadora|cocina equipo hogar", "Focos LED / Extensión / Pilas|electricidad iluminacion", "Cerrajería / Copia de llaves|puerta seguridad llave", "Pintura / Mejora del cuarto|remodelacion arreglo pared", "Organizadores / Cajas / Perchas|orden cuarto ropa", "Tacho / Bolsas de basura|limpieza hogar diario", "Plantas / Jardinería|decoracion hogar maceta", "Alarma / Seguridad hogar|candado camara proteccion", "Mudanza / Flete / Transporte|cambio casa traslado", "Arbitrios / Impuesto predial|municipalidad vivienda", "TV Cable / Antena|television entretenimiento hogar", "Cortinas / Alfombra|decoracion cuarto ventana", "Ventilador / Calefactor|clima calor frio cuarto", "Filtro de agua / Purificador|agua cocina salud", "Servilletas / Papel toalla|cocina mesa limpieza", "Insecticida / Fumigación|plagas limpieza hogar", "Almohada / Colchón|dormir descanso cama", "Herramientas básicas|destornillador martillo arreglo", "Decoración / Cuadros / Lámpara|ambiente cuarto", "Garantía de alquiler|deposito contrato vivienda", "Otros gastos del hogar|casa vivienda mantenimiento"], "transporte": ["Pasaje diario (Combi / Bus / Micro)|movilidad trabajo rutina diario", "Mototaxi|corto barrio rapido movilidad", "Taxi / Uber / InDrive / DiDi|app movilidad noche rapido", "Colectivo / Auto compartido|ruta rapido trabajo ciudad", "Metropolitano / Corredor / Tren|lima tarjeta recarga pasaje", "Pasaje interprovincial / Bus viaje|viajar carretera terminal provincia", "Gasolina / Combustible|auto moto grifo tanque", "Mantenimiento moto / auto|taller aceite mecanico", "Lavado de vehículo|auto moto limpieza", "Estacionamiento / Cochera|parqueo auto moto", "Peaje / Carretera|viaje ruta autopista", "SOAT / Seguro vehicular|documento obligatorio moto auto", "Revisión técnica / Trámites|vehiculo legal brevete", "Llantas / Parchado / Repuestos|taller emergencia vehiculo", "Bicicleta / Mantenimiento bici|pedalear movilidad ahorro", "Scooter / Movilidad eléctrica|ciudad corto rapido", "Encomienda / Envío de paquete|shalom olva flores carga", "Pasaje aéreo / Vuelo|avion viaje aeropuerto", "Traslado al aeropuerto / Terminal|taxi maleta viaje", "Recarga tarjeta de transporte|metropolitano tren pasaje", "Pasaje por trabajo / Campo|ruta obra zona altura", "Movilidad nocturna|noche seguro regreso casa", "Alquiler de vehículo / Moto|viaje temporal", "Casco / Guantes / Accesorios moto|seguridad manejo", "Multa / Papeleta de tránsito|transito pago", "Ferry / Bote / Transporte rural|viaje provincia", "Propina / Ayuda equipaje|terminal viaje", "Otros gastos de transporte|movilidad pasaje viaje"], "rutina": ["Línea celular / Plan móvil|entel claro movistar bitel mensual recibo", "Plan de Google (One / Gemini)|nube almacenamiento suscripcion dia 16", "Spotify / Música streaming|musica suscripcion mensual dia 20 entretenimiento", "Recarga prepago / Paquete datos|internet celular saldo", "Gimnasio / Membresía gym|ejercicio deporte salud mensual", "Suscripción IA / ChatGPT / Apps|herramientas productividad mensual", "iCloud / OneDrive / Nube|almacenamiento respaldo archivos", "Dominio / Hosting / Web|servidor proyecto tecnologia", "Software / Licencias / Office|trabajo computadora programas", "YouTube Premium|video musica sin anuncios entretenimiento", "Netflix / Disney+ / Prime / Max|peliculas series streaming entretenimiento", "Crunchyroll / Anime|series entretenimiento suscripcion", "Deporte / Cancha / Fulbito|amigos ejercicio futbol semanal", "Natación / Artes marciales / Yoga|disciplina salud mensual", "Suplementos deportivos / Proteína|gym entrenamiento", "Recarga de agua / Bidón semanal|oficina casa rutina", "Café diario de rutina|mañana trabajo habito", "Periódico / Revista / Newsletter|lectura noticias suscripcion", "Servicio de correo / Mensajería|envio documentos", "Membresía club / Asociación|cuota mensual grupo", "Seguro de celular / Dispositivo|proteccion mensual", "Backup / Antivirus|seguridad pc celular", "Apps de productividad / Notion|organizacion mensual", "Cuota fija recurrente|mensualidad servicio programado", "Fotocopias / Impresiones de rutina|oficina documentos", "Lavado semanal / Rutina|aseo semanal", "Estacionamiento mensual|cochera abono", "Pensión de almuerzo mensual|comida abono trabajo", "Otros servicios y suscripciones|mensualidad fijo"], "ocio": ["Cine / Entradas|pelicula entretenimiento diversion salida finde cineplanet cinemark", "Canchita / Combo de cine|pelicula entretenimiento snack dulce cine", "Salida con amigos / Reunión|diversion entretenimiento finde compartir", "Concierto / Show / Festival|musica vivo entretenimiento evento entrada", "Teatro / Stand-up / Comedia|cultura entretenimiento diversion entrada", "Videojuegos / Steam / PlayStation|gamer entretenimiento juego consola pc", "Recarga de juegos móviles|free fire roblox clash entretenimiento", "Bar / Tragos / Cervezas|noche amigos diversion salida finde", "Discoteca / Fiesta / Entrada|baile noche diversion amigos", "Billar / Bowling / Juegos de mesa|diversion amigos entretenimiento tarde", "Viaje / Escapada de fin de semana|turismo paseo descanso diversion", "Hotel / Hospedaje turístico|viaje vacaciones descanso", "Tours / Entradas turísticas / Museo|turismo cultura paseo entretenimiento", "Playa / Piscina / Club campestre|verano descanso paseo diversion", "Parque de diversiones / Feria|entretenimiento juegos familia", "Restaurante especial / Celebración|salida pareja amigos comida", "Cita / Salida en pareja|romantico entretenimiento cena cine", "Streaming / Películas alquiladas|entretenimiento casa noche", "Karaoke / Música con amigos|diversion noche cantar", "Camping / Trekking / Aventura|naturaleza viaje paseo", "Libros de ocio / Cómics / Manga|lectura pasatiempo entretenimiento", "Hobby / Coleccionables / Arte|pasatiempo entretenimiento manualidad", "Fotografía / Accesorios cámara|hobby creatividad paseo", "Instrumento musical / Accesorios|musica hobby pasatiempo", "Apuesta recreativa / Lotería / Tinka|suerte juego entretenimiento", "Evento deportivo / Estadio|futbol partido entrada entretenimiento", "Alquiler de cancha / Fulbito|amigos diversion deporte", "Parrillada / Reunión en casa|amigos comida compartir", "Souvenirs / Recuerdos de viaje|turismo regalo paseo", "Café / Heladería de paseo|tarde salida relajo", "Exposición / Galería / Feria libro|cultura entretenimiento", "Escape room / Realidad virtual|juegos diversion amigos", "Paintball / Karting / Aventura|adrenalina amigos diversion", "Otros gastos de entretenimiento|ocio diversion pasatiempo"], "cafe": ["Café pasado / Americano|mañana despertar oficina cafeteria", "Capuccino / Latte|leche espuma cafeteria tarde", "Espresso / Doble|energia trabajo estudio", "Café frío / Iced Latte / Frappé|verano calor dulce cafeteria", "Café molido / En grano para casa|despensa hogar cafetera", "Té / Infusión / Manzanilla|tarde frio relajo", "Chocolate caliente|frio invierno altura dulce", "Empanada / Sandwich de cafetería|acompañamiento tarde hambre", "Torta / Cake / Croissant|panaderia dulce cafeteria", "Starbucks / Cafetería de especialidad|salida trabajo reunion", "Café con reunión de trabajo|clientes oficina networking", "Jugo natural / Batido|cafeteria saludable mañana", "Moka / Macchiato|dulce cafe tarde", "Café al paso / Kiosco|rapido economico mañana", "Té chai / Matcha|bebida cafeteria tendencia", "Pan con palta / Tostadas|desayuno brunch cafeteria", "Brunch de fin de semana|desayuno almuerzo salida", "Termo / Taza / Filtros de café|accesorios casa oficina", "Otros gastos de cafetería|cafe bebida tarde"], "educacion": ["Curso online / Udemy / Platzi / Coursera|aprender capacitacion estudio", "Universidad / Pensión / Matrícula|carrera facultad mensualidad", "Tesis / Asesoría / Trámites de grado|ucss titulacion investigacion", "Libros técnicos / Académicos|estudio lectura biblioteca", "Cuadernos / Lapiceros / Útiles|papeleria estudio oficina", "Fotocopias / Impresiones / Anillados|documentos universidad estudio", "Diplomado / Especialización|posgrado carrera mejora", "Taller / Seminario / Congreso|capacitacion evento profesional", "Clases de idiomas / Inglés|academia idioma mensualidad", "Certificación profesional / Examen|titulo acreditacion trabajo", "Software educativo / Apps de estudio|herramientas aprendizaje", "Tutoría / Clases particulares|profesor refuerzo estudio", "Materiales de proyecto / Maqueta|practica laboratorio trabajo", "Derecho de examen / Constancias|tramite universidad certificado", "Biblioteca / Suscripción académica|investigacion papers", "Mochila / Cartuchera / Accesorios estudio|utiles universidad", "Audífonos / Micrófono para clases|virtual zoom estudio", "Seminario contable / Tributario / SUNAT|contabilidad actualizacion", "Curso de programación / Tecnología|codigo desarrollo software", "Otros gastos de educación|estudio capacitacion aprender"], "regalos": ["Cumpleaños de amigo / colega|fiesta detalle celebracion", "Cumpleaños familiar|mama papa hermano celebracion", "Regalo de pareja / Aniversario|romantico detalle sorpresa", "Flores / Ramo / Peluche|detalle romantico mama", "Navidad / Intercambio / Amigo secreto|diciembre fiesta regalo", "Día de la Madre / Día del Padre|detalle especial padres", "Matrimonio / Baby shower|evento celebracion obsequio", "Graduación / Logro profesional|felicitacion detalle", "Chocolates / Caja de regalo|dulce detalle rapido", "Tarjeta de regalo / Gift card|practico compras detalle", "Envoltura / Bolsa / Tarjeta|presentacion regalo", "Invitación a comer / Invitar café|cortesia compartir detalle", "Donación / Caridad / Apoyo social|ayuda voluntariado iglesia", "Colecta de oficina / Trabajo|compañeros cumpleaños", "Detalle para niños / Juguetes|sobrinos familia regalo", "Envío / Delivery de regalo|sorpresa domicilio", "Otros regalos y detalles|obsequio celebracion"], "otros_g": ["Gasto corriente general|varios diario imprevisto", "Pago de deuda / Cuota préstamo|banco financiera caja mensual", "Pago tarjeta de crédito (CMR / otros)|falabella cuota mensual tarjeta", "Ahorro a Alcancía / Fondo emergencia|guardar reserva meta", "Descuento AFP / Retención|planilla jubilacion aporte", "Impuestos / SUNAT / Tributos|renta declaracion fiscal", "Préstamo otorgado a tercero|prestar dinero por cobrar", "Inversión / Capital / Fondo mutuo|ahorro rendimiento bolsa", "Comisión bancaria / Mantenimiento|banco transferencia itf", "Trámites RENIEC / DNI / Notaría|documentos legal certificacion", "Trámites municipales / Licencia|gestion papeleo", "Accesorios celular / Cable / Cargador|tecnologia funda mica", "Reparación celular / Laptop / PC|tecnico pantalla mantenimiento", "Tecnología / Gadget / Audífonos|electronica compra equipo", "Papelería / Sellos / Oficina|trabajo administrativo", "Envío de documentos / Courier|correo tramite envio", "Mascota / Veterinaria / Comida|perro gato cuidado", "Donación / Diezmo / Voluntariado|iglesia comunidad apoyo", "Imprevisto / Emergencia varia|urgencia inesperado", "Compra de dólares / Cambio divisa|tipo de cambio ahorro", "Multa / Mora / Penalidad|retraso pago", "Ajuste de caja / Diferencia de saldo|cuadre arqueo", "Servicio técnico vario|reparacion arreglo", "Otros gastos varios|general miscelaneo"], "salario": ["Quincena (Planilla)|dia 15 sueldo adelanto trabajo 600", "Fin de mes (Neto - AFP)|dia 30 sueldo planilla descuento afp", "Sueldo neto mensual (Planilla)|pago mensual trabajo salario", "Adelanto de sueldo|anticipo quincena trabajo", "Horas extras / Turno adicional|trabajo extra pago adicional", "Bono de productividad / Desempeño|premio meta trabajo", "Comisiones por ventas / Metas|incentivo trabajo extra", "Gratificación Julio|fiestas patrias bono planilla", "Gratificación Diciembre|navidad bono planilla", "CTS (Mayo / Noviembre)|compensacion tiempo servicios", "Utilidades anuales|empresa reparto bono", "Asignación familiar|planilla beneficio mensual", "Viáticos / Movilidad laboral|trabajo campo altura reembolso", "Vacaciones pagadas / Truncas|descanso liquidacion", "Reintegro de planilla|ajuste pago pendiente", "Bono escolaridad / Especial|beneficio laboral", "Liquidación de beneficios|cese trabajo pago", "Otro ingreso salarial|planilla trabajo sueldo"], "recibos": ["Recibo por honorarios (RxH)|independiente servicio profesional sunat", "Proyecto freelance / Diseño / Web|trabajo independiente extra cliente", "Asesoría contable / Tributaria|servicio profesional cliente", "Producción audiovisual / Video / Foto|edicion camara freelance cliente", "Desarrollo de app / Sistema|software programacion cliente", "Consultoría / Auditoría|servicio tecnico empresa", "Clases / Taller / Ponencia|capacitacion enseñanza pago", "Diseño gráfico / Branding / Logo|creativo cliente freelance", "Mantenimiento técnico / Soporte TI|computadora red cliente", "Adelanto de proyecto (50%)|anticipo cliente contrato", "Saldo final de proyecto|cierre entrega cliente", "Comisión por referencia / Corretaje|intermediacion cliente", "Servicio eventual / Cachuelo|trabajo puntual extra", "Otro ingreso por honorarios|rxh independiente"], "regalo_i": ["Regalo familiar|mama papa familia obsequio", "Regalo de cumpleaños|fiesta celebracion dinero", "Propina / Aguinaldo|extra detalle obsequio", "Apoyo económico recibido|ayuda familia transferencia", "Premio / Sorteo / Concurso|ganado suerte premio", "Regalo navideño|diciembre familia", "Beca / Estímulo académico|estudio premio", "Otro regalo recibido|obsequio dinero"], "interes": ["Interés cuenta de ahorros|banco caja rendimiento mensual", "Interés depósito a plazo fijo|caja ica huancayo piura rendimiento", "Rendimiento fondo mutuo / Inversión|bolsa ganancia capital", "Cashback / Reembolso tarjeta|cmr puntos descuento retorno", "Dividendos / Ganancia financiera|inversion renta", "Interés por préstamo cobrado|ganancia prestamo", "Diferencia de tipo de cambio|dolares ganancia cambio", "Otro interés o rendimiento|financiero ganancia"], "ventas_i": ["Venta de ropa / Segunda mano|vender feria usado marketplace ingreso", "Venta de producto / Emprendimiento|negocio tienda ganancia venta", "Venta de artículo / Tecnología usada|celular laptop gadget marketplace", "Comisión por venta|vendedor meta porcentaje ingreso", "Reventa / Pedido por encargo|mercaderia cliente ganancia", "Otro ingreso por ventas|comercio negocio"], "bonos_i": ["Gratificación Julio / Diciembre|planilla fiestas patrias navidad bono", "CTS (Mayo / Noviembre)|compensacion tiempo servicios planilla", "Utilidades anuales|empresa reparto bono laboral", "Bono de desempeño / Productividad|meta premio trabajo", "Horas extras / Turno adicional|trabajo extra pago adicional", "Bono escolaridad / Movilidad / Vales|beneficio laboral planilla"], "reembolso_i": ["Préstamo cobrado / Devolución|me debían yapeo retorno deuda", "Reembolso de viáticos / Trabajo|empresa pasaje comida campo", "Devolución de compra / Tienda|reclamo retorno dinero", "Gasto compartido devuelto|amigos familia cuenta dividida yape", "Devolución de impuestos (SUNAT)|saldo a favor renta"], "apoyo_i": ["Apoyo de mamá / papá|familia padres ayuda transferencia", "Aporte familiar para gastos de casa|hogar cuota recibos compartido", "Propina / Envío familiar|remesa ayuda familia", "Cuota recibida de familiar|devolucion aporte familia"], "alquiler_i": ["Alquiler de cuarto / Departamento|renta mensual inquilino vivienda", "Alquiler de cochera / Estacionamiento|renta mensual espacio", "Alquiler de equipo / Cámara / Herramienta|renta diario servicio"], "premio_i": ["Premio / Sorteo Yape o BCP|wardaditos campaña ganador promo", "Cashback / Reembolso tarjeta|cmr puntos descuento retorno", "Rifa / Concurso / Apuesta ganada|suerte premio extra"], "inversion_i": ["Retiro de ganancias / Fondo mutuo|inversion bolsa rendimiento", "Dividendos / Acciones|renta variable ganancia", "Ganancia por cambio de dólares|divisa tipo cambio ahorro", "Rendimiento de negocio / Socio|capital utilidad"], "otros_i": ["Devolución / Reembolso de gasto|retorno dinero compra", "Préstamo cobrado|devolucion dinero prestado", "Venta de artículo usado|segunda mano marketplace venta", "Venta de producto / Emprendimiento|negocio comercio ganancia", "Reembolso de viáticos / Trabajo|empresa devolucion gastos", "Transferencia recibida (Yape / Plin)|ingreso cuenta bcp", "Devolución de impuestos (SUNAT)|saldo a favor renta", "Bono estatal / Subsidio|apoyo gobierno", "Retiro de AFP / CTS|fondo disponible", "Ajuste positivo de saldo|cuadre arqueo caja", "Ingreso extraordinario|eventual unico", "Otro ingreso vario|general miscelaneo"]};
 
       const SITUATION_SYNONYMS = {"entretenimiento": "cine pelicula streaming netflix spotify concierto teatro juegos salida amigos diversion finde karaoke billar bowling parque", "diversion": "cine pelicula salida amigos concierto fiesta juegos billar bowling parque viaje entretenimiento", "aburrido": "cine pelicula streaming juegos salida cafe paseo entretenimiento", "finde": "cine salida amigos pollo ceviche viaje paseo bar fiesta entretenimiento", "hambre": "almuerzo menu desayuno cena pollo chifa hamburguesa pizza delivery antojito snack", "comer": "almuerzo menu desayuno cena restaurante pollo chifa ceviche mercado delivery", "arreglarme": "corte pelo barberia peluqueria barba perfume skincare uñas lavanderia estetica", "estetica": "corte pelo barberia peluqueria skincare manicure perfume cejas tinte", "aseo": "jabones shampoo pasta dental desodorante papel higienico lavanderia limpieza", "enfermo": "medicinas farmacia doctor consulta clinica pastilla jarabe emergencia analisis gripe", "dolor": "medicinas farmacia analgesico doctor emergencia dentista fisioterapia", "vestir": "ropa segunda feria nueva polo pantalon jean zapatillas zapatos casaca camisa", "movilidad": "pasaje combi bus mototaxi taxi uber colectivo metropolitano gasolina viaje", "viajar": "pasaje interprovincial vuelo avion hotel hospedaje maleta tour viaje", "fijo": "alquiler luz agua internet linea celular google spotify planilla mama familiar cuota", "suscripcion": "google spotify netflix youtube streaming nube plan mensualidad", "trabajo": "planilla quincena sueldo afp honorarios freelance almuerzo pasaje viaticos", "chamba": "planilla quincena sueldo honorarios freelance proyecto almuerzo pasaje", "deuda": "cuota familiar adelanto tarjeta cmr prestamo banco", "mama": "apoyo mensual mama compras casa familiar medicina regalo", "altura": "soroche mal de altura termica lluvia poncho chocolate caliente viaticos", "tecnologia": "celular laptop cargador reparacion software dominio hosting google ia"};
 
@@ -2167,6 +2381,17 @@
         if (!s.categories.some(c => c.id === 'personal')) {
           s.categories.push({ id: 'personal', name: 'Cuidado personal', type: 'expense', icon: 'scissors', color: '#a855f7', monthlyBudget: 80, budgetMode: 'monthly' });
         }
+        [
+          { id: 'ventas_i', name: 'Ventas / Negocio', type: 'income', icon: 'shopping-bag', color: '#14b8a6', monthlyBudget: 0 },
+          { id: 'bonos_i', name: 'Bonos / CTS', type: 'income', icon: 'award', color: '#f59e0b', monthlyBudget: 0 },
+          { id: 'reembolso_i', name: 'Reembolso', type: 'income', icon: 'rotate-ccw', color: '#06b6d4', monthlyBudget: 0 },
+          { id: 'apoyo_i', name: 'Apoyo familiar', type: 'income', icon: 'heart-handshake', color: '#f43f5e', monthlyBudget: 0 },
+          { id: 'alquiler_i', name: 'Alquiler / Renta', type: 'income', icon: 'home', color: '#8b5cf6', monthlyBudget: 0 },
+          { id: 'premio_i', name: 'Premio / Cashback', type: 'income', icon: 'trophy', color: '#eab308', monthlyBudget: 0 },
+          { id: 'inversion_i', name: 'Inversiones', type: 'income', icon: 'trending-up', color: '#10b981', monthlyBudget: 0 }
+        ].forEach(incCat => {
+          if (!s.categories.some(c => c.id === incCat.id)) s.categories.push(incCat);
+        });
         s.accounts.forEach(a => {
           if (a.id === 'yape' && a.name === 'Yape / Plin') a.name = 'Yape / Plin (BCP)';
           if (a.id === 'alcancia' && a.name === 'Alcancía') a.name = 'Alcancía física (Efectivo)';
@@ -3002,6 +3227,9 @@
             </div>
             <div class="flex items-center gap-2 shrink-0">
               <p class="font-extrabold text-sm">${formatPEN(balances[acc.id])}</p>
+              <button type="button" data-hist-acc="${acc.id}" title="Ver historial de esta cuenta" aria-label="Historial de cuenta" class="hist-acc-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-400 hover:bg-amber-500/10 transition">
+                <i data-lucide="history" class="w-4 h-4"></i>
+              </button>
               <button type="button" data-edit-acc="${acc.id}" aria-label="Editar cuenta" class="edit-acc-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-500 hover:bg-emerald-500/10 transition">
                 <i data-lucide="pencil" class="w-4 h-4"></i>
               </button>
@@ -3010,6 +3238,9 @@
         `).join('');
         document.querySelectorAll('.edit-acc-btn').forEach(btn => {
           btn.addEventListener('click', () => openAccountModal(btn.dataset.editAcc));
+        });
+        document.querySelectorAll('.hist-acc-btn').forEach(btn => {
+          btn.addEventListener('click', () => openBalanceHistoryModal(btn.dataset.histAcc));
         });
 
         const trEl = document.getElementById('transfers-list');
@@ -3050,6 +3281,7 @@
                   state.transfers = state.transfers.filter(x => x.id !== targetId);
                   saveState();
                   renderAccounts();
+                  renderHome();
                   renderHeader();
                   showToast('Transferencia eliminada y saldos actualizados');
                 }
@@ -3189,26 +3421,37 @@
             ? (isDaily ? `Hoy S/${ev.todaySpent.toFixed(0)} · ${pct}%` : `${pct}% mes`)
             : '';
           return `
-            <button type="button" data-edit-cat="${c.id}" class="edit-cat-btn flex flex-col items-center p-2.5 rounded-2xl bg-slate-50 dark:bg-forest-900 border ${borderCls} hover:border-emerald-500/60 gap-1 transition">
-              <span class="w-10 h-10 rounded-full flex items-center justify-center text-white shadow-sm" style="background-color:${c.color}">
-                <i data-lucide="${c.icon}" class="w-5 h-5"></i>
-              </span>
-              <span class="text-xs font-semibold text-center truncate w-full">${escapeHtml(c.name)}</span>
-              ${c.type === 'expense' ? `
-                <span class="text-[9px] font-extrabold uppercase tracking-tight ${bud > 0 ? badgeClass : 'text-slate-400'}">${topLabel}</span>
-                ${bud > 0 ? `
-                  <div class="w-full h-1.5 rounded-full bg-slate-200 dark:bg-forest-800 overflow-hidden">
-                    <div class="h-full rounded-full ${barColor}" style="width:${barW}%"></div>
-                  </div>
-                  <span class="text-[9px] font-semibold text-slate-500 dark:text-emerald-200/70 truncate w-full text-center">${subLabel}</span>
+            <div class="relative flex flex-col items-center p-2.5 rounded-2xl bg-slate-50 dark:bg-forest-900 border ${borderCls} hover:border-emerald-500/60 gap-1 transition">
+              <button type="button" data-hist-cat="${c.id}" title="Ver historial por fecha de ${escapeHtml(c.name)}" aria-label="Historial de categoría" class="hist-cat-btn absolute top-1.5 right-1.5 p-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/30 text-amber-500 transition">
+                <i data-lucide="history" class="w-3.5 h-3.5"></i>
+              </button>
+              <button type="button" data-edit-cat="${c.id}" class="edit-cat-btn w-full flex flex-col items-center gap-1 pt-1">
+                <span class="w-10 h-10 rounded-full flex items-center justify-center text-white shadow-sm" style="background-color:${c.color}">
+                  <i data-lucide="${c.icon}" class="w-5 h-5"></i>
+                </span>
+                <span class="text-xs font-semibold text-center truncate w-full">${escapeHtml(c.name)}</span>
+                ${c.type === 'expense' ? `
+                  <span class="text-[9px] font-extrabold uppercase tracking-tight ${bud > 0 ? badgeClass : 'text-slate-400'}">${topLabel}</span>
+                  ${bud > 0 ? `
+                    <div class="w-full h-1.5 rounded-full bg-slate-200 dark:bg-forest-800 overflow-hidden">
+                      <div class="h-full rounded-full ${barColor}" style="width:${barW}%"></div>
+                    </div>
+                    <span class="text-[9px] font-semibold text-slate-500 dark:text-emerald-200/70 truncate w-full text-center">${subLabel}</span>
+                  ` : ''}
                 ` : ''}
-              ` : ''}
-            </button>
+              </button>
+            </div>
           `;
         }).join('');
 
         document.querySelectorAll('.edit-cat-btn').forEach(btn => {
           btn.addEventListener('click', () => openEditCategoryModal(btn.dataset.editCat));
+        });
+        document.querySelectorAll('.hist-cat-btn').forEach(btn => {
+          btn.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            openBalanceHistoryModal('all', btn.dataset.histCat);
+          });
         });
         lucide.createIcons();
       }
@@ -3943,10 +4186,30 @@
       }
 
       // --- ADD / EDIT TRANSACTION MODAL ---
+      function syncTxDateUI(isoStr) {
+        const val = /^\d{4}-\d{2}-\d{2}$/.test(String(isoStr || '')) ? isoStr : getTodayISO();
+        const inp = document.getElementById('tx-date-custom');
+        if (inp && inp.value !== val) inp.value = val;
+        const humanEl = document.getElementById('tx-date-human');
+        if (humanEl) humanEl.textContent = formatHistDayHeader(val);
+        document.querySelectorAll('.date-chip').forEach(btn => {
+          const daysAgo = Number(btn.dataset.daysago);
+          const active = offsetDaysISO(-daysAgo) === val;
+          btn.classList.toggle('border-emerald-500', active);
+          btn.classList.toggle('bg-emerald-500/20', active);
+          btn.classList.toggle('text-emerald-700', active);
+          btn.classList.toggle('dark:text-emerald-300', active);
+          btn.classList.toggle('border-slate-200', !active);
+          btn.classList.toggle('dark:border-forest-800', !active);
+        });
+      }
+
       function refreshQuickDateChips() {
         document.getElementById('chip-date-0').textContent = formatShortDDMM(offsetDaysISO(0));
         document.getElementById('chip-date-1').textContent = formatShortDDMM(offsetDaysISO(-1));
         document.getElementById('chip-date-2').textContent = formatShortDDMM(offsetDaysISO(-2));
+        const c3 = document.getElementById('chip-date-3');
+        if (c3) c3.textContent = formatShortDDMM(offsetDaysISO(-3));
       }
 
       function openAddTxModal(defaultType = homeType) {
@@ -3967,8 +4230,11 @@
 
         const accSel = document.getElementById('tx-account');
         accSel.innerHTML = state.accounts.map(a => `<option value="${a.id}">${escapeHtml(a.name)}</option>`).join('');
-        if (txModalType === 'income') accSel.value = getPreferredIncomeAccountId();
-        else if (homeAccountFilter !== 'all') accSel.value = homeAccountFilter;
+        if (homeAccountFilter !== 'all' && state.accounts.some(a => a.id === homeAccountFilter)) {
+          accSel.value = homeAccountFilter;
+        } else {
+          accSel.value = getPreferredIncomeAccountId();
+        }
 
         const firstCat = state.categories.find(c => c.type === txModalType);
         selectedCategoryId = firstCat ? firstCat.id : 'alimentacion';
@@ -3993,7 +4259,7 @@
         document.getElementById('btn-save-tx').textContent = 'Guardar cambios';
         document.getElementById('tx-amount').value = Number(tx.amount).toFixed(2);
         document.getElementById('tx-note').value = tx.note || '';
-        document.getElementById('tx-date-custom').value = tx.date || getTodayISO();
+        syncTxDateUI(tx.date || getTodayISO());
         document.getElementById('mini-calc').classList.add('hidden');
 
         const accSel = document.getElementById('tx-account');
@@ -4205,16 +4471,7 @@
       }
 
       function selectDateChip(daysAgo) {
-        document.getElementById('tx-date-custom').value = offsetDaysISO(-daysAgo);
-        document.querySelectorAll('.date-chip').forEach(btn => {
-          const active = Number(btn.dataset.daysago) === daysAgo;
-          btn.classList.toggle('border-emerald-500', active);
-          btn.classList.toggle('bg-emerald-500/20', active);
-          btn.classList.toggle('text-emerald-700', active);
-          btn.classList.toggle('dark:text-emerald-300', active);
-          btn.classList.toggle('border-slate-200', !active);
-          btn.classList.toggle('dark:border-forest-800', !active);
-        });
+        syncTxDateUI(offsetDaysISO(-daysAgo));
       }
 
       function evaluateAmountExpression(raw) {
@@ -4993,6 +5250,339 @@ Responde SOLO JSON válido.`;
       document.getElementById('btn-reset-period').addEventListener('click', () => { anchorDate = getTodayDate(); renderHome(); });
       document.getElementById('btn-clear-cat-filter').addEventListener('click', () => { activeCategoryFilter = null; renderHome(); });
 
+      // Balance History / Kárdex Modal (Total + Per-Account + Per-Category + Date Grouping + Collapsible Details)
+      let histTypeFilter = 'all';
+      let histExpandAll = false;
+
+      function formatHistDayHeader(iso) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso || 'Sin fecha';
+        const [y, m, d] = iso.split('-').map(Number);
+        const dt = new Date(y, m - 1, d);
+        const days = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+        const months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+        const todayISO = getTodayISO();
+        const tag = iso === todayISO ? 'Hoy · ' : '';
+        return `${tag}${days[dt.getDay()]} ${d} ${months[m - 1]} ${y}`;
+      }
+
+      function syncHistTypeChips() {
+        document.querySelectorAll('.hist-type-chip').forEach(btn => {
+          const active = btn.dataset.histType === histTypeFilter;
+          btn.className = active
+            ? 'hist-type-chip px-2.5 py-1 rounded-lg bg-emerald-500 text-forest-950 transition'
+            : 'hist-type-chip px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-forest-900 text-slate-600 dark:text-emerald-200/80 hover:bg-slate-200 dark:hover:bg-forest-850 transition';
+        });
+      }
+
+      function renderHistAccountsStrip(activeAcc) {
+        const stripEl = document.getElementById('hist-accounts-strip');
+        if (!stripEl) return;
+        const balances = computeAccountBalances();
+        const totalAll = getTotalBalance('all');
+        const allCls = activeAcc === 'all'
+          ? 'bg-emerald-500 text-forest-950 border-emerald-400'
+          : 'bg-slate-100 dark:bg-forest-900 text-slate-700 dark:text-emerald-200 border-slate-200 dark:border-forest-800 hover:border-emerald-500/50';
+        const chips = [
+          `<button type="button" data-hist-strip-acc="all" class="hist-strip-btn shrink-0 px-2.5 py-1 rounded-xl border text-[10px] font-bold transition ${allCls}">Total: ${formatPEN(totalAll)}</button>`
+        ];
+        state.accounts.forEach(a => {
+          const bal = balances[a.id] || 0;
+          const isAct = activeAcc === a.id;
+          const cls = isAct
+            ? 'bg-emerald-500 text-forest-950 border-emerald-400'
+            : 'bg-slate-100 dark:bg-forest-900 text-slate-700 dark:text-emerald-200 border-slate-200 dark:border-forest-800 hover:border-emerald-500/50';
+          chips.push(`<button type="button" data-hist-strip-acc="${a.id}" class="hist-strip-btn shrink-0 px-2.5 py-1 rounded-xl border text-[10px] font-bold transition ${cls}">${escapeHtml(a.name)}: ${formatPEN(bal)}</button>`);
+        });
+        stripEl.innerHTML = chips.join('');
+        stripEl.querySelectorAll('.hist-strip-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const nextAcc = btn.dataset.histStripAcc || 'all';
+            const accSel = document.getElementById('hist-account-select');
+            if (accSel) accSel.value = nextAcc;
+            renderBalanceHistory(nextAcc, document.getElementById('hist-category-select')?.value || 'all', document.getElementById('hist-search-input')?.value || '');
+          });
+        });
+      }
+
+      function renderBalanceHistory(accFilter = 'all', catFilter = 'all', query = '') {
+        const isAllAcc = accFilter === 'all';
+        const isCatMode = catFilter !== 'all';
+        const accMap = new Map(state.accounts.map(a => [a.id, a]));
+        renderHistAccountsStrip(accFilter);
+
+        const initialCents = isCatMode
+          ? 0
+          : (isAllAcc
+              ? state.accounts.reduce((s, a) => s + toCents(a.initialBalance), 0)
+              : toCents(accMap.get(accFilter)?.initialBalance || 0));
+
+        const events = [];
+        let totalIncCents = 0;
+        let totalExpCents = 0;
+        let totalTrNetCents = 0;
+
+        (state.transactions || []).forEach((tx, idx) => {
+          if (!isAllAcc && tx.accountId !== accFilter) return;
+          if (isCatMode && tx.categoryId !== catFilter) return;
+          const amtCents = toCents(tx.amount);
+          const deltaCents = tx.type === 'income' ? amtCents : -amtCents;
+          if (tx.type === 'income') totalIncCents += amtCents;
+          else totalExpCents += amtCents;
+          const cat = getCategoryById(tx.categoryId);
+          const accName = accMap.get(tx.accountId)?.name || tx.accountId;
+          const numTs = Number(String(tx.id || '').replace(/\D+/g, '').slice(0, 13)) || idx;
+          events.push({
+            id: tx.id,
+            kind: tx.type,
+            date: String(tx.date || ''),
+            sortKey: `${String(tx.date || '')}_${String(numTs).padStart(14, '0')}`,
+            title: tx.note || tx.subtype || cat.name,
+            category: cat.name,
+            subtype: tx.subtype || '',
+            accountLabel: accName,
+            note: tx.note || '',
+            photoUrl: tx.photoUrl || '',
+            deltaCents,
+            displayAmountCents: amtCents,
+            searchBlob: `${tx.note || ''} ${tx.subtype || ''} ${cat.name} ${accName} ${tx.date || ''}`.toLowerCase()
+          });
+        });
+
+        if (!isCatMode) {
+          (state.transfers || []).forEach((tr, idx) => {
+            const fromName = accMap.get(tr.fromId)?.name || tr.fromId;
+            const toName = accMap.get(tr.toId)?.name || tr.toId;
+            const amtCents = toCents(tr.amount);
+            if (!isAllAcc && tr.fromId !== accFilter && tr.toId !== accFilter) return;
+            let deltaCents = 0;
+            const title = tr.note || `${fromName} → ${toName}`;
+            if (!isAllAcc) {
+              if (tr.toId === accFilter && tr.fromId !== accFilter) deltaCents = amtCents;
+              else if (tr.fromId === accFilter && tr.toId !== accFilter) deltaCents = -amtCents;
+              totalTrNetCents += deltaCents;
+            }
+            const numTs = Number(String(tr.id || '').replace(/\D+/g, '').slice(0, 13)) || (500000 + idx);
+            events.push({
+              id: tr.id,
+              kind: 'transfer',
+              date: String(tr.date || ''),
+              sortKey: `${String(tr.date || '')}_${String(numTs).padStart(14, '0')}`,
+              title,
+              category: 'Transferencia interna',
+              subtype: isAllAcc ? 'Sin cambio al total global' : (deltaCents >= 0 ? 'Entrada a cuenta' : 'Salida de cuenta'),
+              accountLabel: `${fromName} → ${toName}`,
+              note: tr.note || `Movimiento interno de ${fromName} hacia ${toName}`,
+              photoUrl: '',
+              deltaCents,
+              displayAmountCents: amtCents,
+              searchBlob: `${title} ${fromName} ${toName} transferencia ${tr.date || ''}`.toLowerCase()
+            });
+          });
+        }
+
+        events.sort((a, b) => a.sortKey.localeCompare(b.sortKey));
+        let runningCents = initialCents;
+        events.forEach(ev => {
+          ev.beforeCents = runningCents;
+          runningCents += isCatMode ? ev.displayAmountCents : ev.deltaCents;
+          ev.afterCents = runningCents;
+        });
+
+        const trNoteEl = document.getElementById('hist-transfer-note');
+        if (isCatMode) {
+          const catObj = getCategoryById(catFilter);
+          const monthPrefix = getTodayISO().slice(0, 7);
+          const monthCents = events.filter(e => e.date.slice(0, 7) === monthPrefix).reduce((s, e) => s + e.displayAmountCents, 0);
+          const avgCents = events.length > 0 ? Math.round(runningCents / events.length) : 0;
+          document.getElementById('hist-kpi-initial').textContent = `${events.length} mov.`;
+          document.getElementById('hist-kpi-income').textContent = formatPEN(fromCents(monthCents));
+          document.getElementById('hist-kpi-expense').textContent = formatPEN(fromCents(avgCents));
+          document.getElementById('hist-kpi-final').textContent = formatPEN(fromCents(runningCents));
+          trNoteEl.textContent = `Categoría "${catObj.name}" · Registros | Este mes | Promedio | Acumulado histórico`;
+          trNoteEl.classList.remove('hidden');
+        } else {
+          document.getElementById('hist-kpi-initial').textContent = formatPEN(fromCents(initialCents));
+          document.getElementById('hist-kpi-income').textContent = `+${formatPEN(fromCents(totalIncCents))}`;
+          document.getElementById('hist-kpi-expense').textContent = `-${formatPEN(fromCents(totalExpCents))}`;
+          document.getElementById('hist-kpi-final').textContent = formatPEN(fromCents(runningCents));
+          if (!isAllAcc && totalTrNetCents !== 0) {
+            trNoteEl.textContent = `Transferencias netas en esta cuenta: ${totalTrNetCents > 0 ? '+' : ''}${formatPEN(fromCents(totalTrNetCents))}`;
+            trNoteEl.classList.remove('hidden');
+          } else {
+            trNoteEl.classList.add('hidden');
+          }
+        }
+
+        const q = String(query || '').trim().toLowerCase();
+        const visible = events.slice().reverse().filter(ev => {
+          if (histTypeFilter !== 'all' && ev.kind !== histTypeFilter) return false;
+          return !q || ev.searchBlob.includes(q);
+        });
+        const listEl = document.getElementById('hist-ledger-list');
+
+        const baseRow = isCatMode ? '' : `
+          <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-100/80 dark:bg-forest-900/60 border border-dashed border-slate-300 dark:border-forest-700 text-xs">
+            <div class="min-w-0">
+              <p class="font-bold text-slate-700 dark:text-emerald-200">Saldo inicial configurado</p>
+              <p class="text-[10px] text-slate-500 dark:text-emerald-300/60">${isAllAcc ? 'Suma de saldos iniciales de todas tus cuentas' : escapeHtml(accMap.get(accFilter)?.name || accFilter)}</p>
+            </div>
+            <div class="text-right shrink-0">
+              <p class="font-extrabold text-slate-700 dark:text-white">${formatPEN(fromCents(initialCents))}</p>
+              <p class="text-[10px] opacity-60">Base</p>
+            </div>
+          </div>`;
+
+        if (visible.length === 0) {
+          listEl.innerHTML = `<p class="text-xs text-center text-slate-500 dark:text-emerald-300/60 py-4">${q || histTypeFilter !== 'all' || isCatMode ? 'Sin registros para los filtros seleccionados.' : 'Aún no hay movimientos registrados para esta cuenta.'}</p>${baseRow}`;
+        } else {
+          const groups = [];
+          const groupMap = new Map();
+          visible.forEach(ev => {
+            const key = ev.date || 'Sin fecha';
+            if (!groupMap.has(key)) {
+              const g = { date: key, items: [], closingCents: ev.afterCents, daySumCents: 0 };
+              groupMap.set(key, g);
+              groups.push(g);
+            }
+            const gObj = groupMap.get(key);
+            gObj.items.push(ev);
+            gObj.daySumCents += ev.displayAmountCents;
+          });
+
+          listEl.innerHTML = groups.map(g => {
+            const rowsHtml = g.items.map(ev => {
+              const isTrAll = ev.kind === 'transfer' && isAllAcc;
+              const badgeColor = isTrAll
+                ? 'text-sky-500'
+                : (ev.deltaCents >= 0 ? 'text-emerald-500' : 'text-rose-500');
+              const signStr = isTrAll
+                ? `⇄ ${formatPEN(fromCents(ev.displayAmountCents))}`
+                : `${ev.deltaCents >= 0 ? '+' : '-'}${formatPEN(fromCents(Math.abs(ev.deltaCents)))}`;
+              const iconName = ev.kind === 'transfer' ? 'arrow-left-right' : (ev.kind === 'income' ? 'arrow-down-left' : 'arrow-up-right');
+              const iconBg = ev.kind === 'transfer'
+                ? 'bg-sky-500/15 text-sky-500'
+                : (ev.kind === 'income' ? 'bg-emerald-500/15 text-emerald-500' : 'bg-rose-500/15 text-rose-500');
+              const photoHtml = ev.photoUrl
+                ? `<a href="${escapeHtml(ev.photoUrl)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-500 hover:underline"><i data-lucide="image" class="w-3 h-3"></i> Ver boleta en Drive</a>`
+                : '';
+              const editBtnHtml = ev.kind !== 'transfer'
+                ? `<button type="button" data-hist-edit-tx="${escapeHtml(ev.id)}" class="hist-edit-tx-btn inline-flex items-center gap-1 text-[10px] font-bold text-amber-500 hover:underline"><i data-lucide="pencil" class="w-3 h-3"></i> Editar movimiento</button>`
+                : '';
+              const rightSub = isCatMode
+                ? `Acum.: ${formatPEN(fromCents(ev.afterCents))}`
+                : `Saldo: ${formatPEN(fromCents(ev.afterCents))}`;
+              return `
+                <details class="hist-row-details group rounded-xl bg-slate-50 dark:bg-forest-900 border border-slate-200 dark:border-forest-800 overflow-hidden" ${histExpandAll ? 'open' : ''}>
+                  <summary class="list-none cursor-pointer flex items-center justify-between gap-2 px-3 py-2.5 hover:bg-slate-100/70 dark:hover:bg-forest-850/60 transition select-none">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <span class="w-7 h-7 rounded-lg ${iconBg} flex items-center justify-center shrink-0">
+                        <i data-lucide="${iconName}" class="w-3.5 h-3.5"></i>
+                      </span>
+                      <div class="min-w-0">
+                        <p class="text-xs font-bold truncate">${escapeHtml(ev.title)}</p>
+                        <p class="text-[10px] text-slate-500 dark:text-emerald-300/60 truncate">${escapeHtml(ev.category)} · ${escapeHtml(ev.accountLabel)}</p>
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                      <div class="text-right">
+                        <p class="text-xs font-extrabold ${badgeColor}">${signStr}</p>
+                        <p class="text-[10px] font-bold text-slate-500 dark:text-emerald-200/80">${rightSub}</p>
+                      </div>
+                      <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 transition-transform duration-200 group-open:rotate-180"></i>
+                    </div>
+                  </summary>
+                  <div class="px-3 pb-3 pt-2 border-t border-slate-200/70 dark:border-forest-800/80 bg-white/70 dark:bg-forest-950/60 text-[11px] space-y-1.5">
+                    ${!isCatMode ? `
+                      <div class="flex flex-wrap items-center justify-between gap-1 text-[10px] bg-slate-100 dark:bg-forest-900 rounded-lg px-2.5 py-1.5 font-semibold">
+                        <span class="opacity-70">Cálculo:</span>
+                        <span>${formatPEN(fromCents(ev.beforeCents))} <strong class="${badgeColor}">${signStr}</strong> = <strong class="text-slate-800 dark:text-white">${formatPEN(fromCents(ev.afterCents))}</strong></span>
+                      </div>` : ''}
+                    <div class="grid grid-cols-2 gap-x-3 gap-y-1 text-[10px]">
+                      <div><span class="opacity-60">Cuenta:</span> <span class="font-bold">${escapeHtml(ev.accountLabel)}</span></div>
+                      <div><span class="opacity-60">Categoría:</span> <span class="font-bold">${escapeHtml(ev.category)}</span></div>
+                      ${ev.subtype ? `<div class="col-span-2"><span class="opacity-60">Subtipo:</span> <span class="font-semibold">${escapeHtml(ev.subtype)}</span></div>` : ''}
+                      ${ev.note ? `<div class="col-span-2"><span class="opacity-60">Descripción:</span> <span class="font-medium">${escapeHtml(ev.note)}</span></div>` : ''}
+                    </div>
+                    ${(photoHtml || editBtnHtml) ? `<div class="flex items-center justify-between pt-1">${photoHtml}${editBtnHtml}</div>` : ''}
+                  </div>
+                </details>
+              `;
+            }).join('');
+
+            const dayRight = isCatMode
+              ? `Día: ${formatPEN(fromCents(g.daySumCents))}`
+              : `Cierre: ${formatPEN(fromCents(g.closingCents))}`;
+            return `
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between px-1 pt-1 text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-emerald-300/70">
+                  <span>${escapeHtml(formatHistDayHeader(g.date))} · ${g.items.length} mov.</span>
+                  <span class="text-amber-500">${dayRight}</span>
+                </div>
+                ${rowsHtml}
+              </div>
+            `;
+          }).join('') + baseRow;
+
+          listEl.querySelectorAll('.hist-edit-tx-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const txId = btn.dataset.histEditTx;
+              document.getElementById('modal-balance-history').classList.add('hidden');
+              if (typeof openEditTxModal === 'function') openEditTxModal(txId);
+            });
+          });
+        }
+        const lbl = document.getElementById('hist-toggle-all-label');
+        if (lbl) lbl.textContent = histExpandAll ? 'Contraer detalles' : 'Expandir detalles';
+        lucide.createIcons();
+      }
+
+      function openBalanceHistoryModal(accId = null, catId = 'all') {
+        histTypeFilter = 'all';
+        histExpandAll = false;
+        syncHistTypeChips();
+        const sel = document.getElementById('hist-account-select');
+        const targetAcc = accId || homeAccountFilter || 'all';
+        sel.innerHTML = `<option value="all">Todas las cuentas (Total global)</option>` +
+          state.accounts.map(a => `<option value="${a.id}">${escapeHtml(a.name)}</option>`).join('');
+        sel.value = targetAcc === 'all' || state.accounts.some(a => a.id === targetAcc) ? targetAcc : 'all';
+
+        const catSel = document.getElementById('hist-category-select');
+        if (catSel) {
+          catSel.innerHTML = `<option value="all">Todas las categorías</option>` +
+            state.categories.map(c => `<option value="${c.id}">${escapeHtml(c.name)} (${c.type === 'income' ? 'Ingreso' : 'Gasto'})</option>`).join('');
+          catSel.value = catId === 'all' || state.categories.some(c => c.id === catId) ? catId : 'all';
+        }
+        const searchEl = document.getElementById('hist-search-input');
+        if (searchEl) searchEl.value = '';
+        renderBalanceHistory(sel.value, catSel?.value || 'all', '');
+        document.getElementById('modal-balance-history').classList.remove('hidden');
+      }
+
+      document.getElementById('btn-open-balance-history')?.addEventListener('click', () => openBalanceHistoryModal(homeAccountFilter, 'all'));
+      document.getElementById('btn-close-balance-history')?.addEventListener('click', () => document.getElementById('modal-balance-history').classList.add('hidden'));
+      document.getElementById('hist-account-select')?.addEventListener('change', (e) => {
+        renderBalanceHistory(e.target.value, document.getElementById('hist-category-select')?.value || 'all', document.getElementById('hist-search-input')?.value || '');
+      });
+      document.getElementById('hist-category-select')?.addEventListener('change', (e) => {
+        renderBalanceHistory(document.getElementById('hist-account-select')?.value || 'all', e.target.value, document.getElementById('hist-search-input')?.value || '');
+      });
+      document.getElementById('hist-search-input')?.addEventListener('input', (e) => {
+        renderBalanceHistory(document.getElementById('hist-account-select')?.value || 'all', document.getElementById('hist-category-select')?.value || 'all', e.target.value);
+      });
+      document.querySelectorAll('.hist-type-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          histTypeFilter = btn.dataset.histType || 'all';
+          syncHistTypeChips();
+          renderBalanceHistory(document.getElementById('hist-account-select')?.value || 'all', document.getElementById('hist-category-select')?.value || 'all', document.getElementById('hist-search-input')?.value || '');
+        });
+      });
+      document.getElementById('btn-hist-toggle-all')?.addEventListener('click', () => {
+        histExpandAll = !histExpandAll;
+        document.querySelectorAll('#hist-ledger-list .hist-row-details').forEach(d => { d.open = histExpandAll; });
+        const lbl = document.getElementById('hist-toggle-all-label');
+        if (lbl) lbl.textContent = histExpandAll ? 'Contraer detalles' : 'Expandir detalles';
+      });
+
       // Budget & Monthly Savings Goal Modal
       function openMonthlyGoalsModal(focusSavings = false) {
         document.getElementById('input-monthly-budget').value = state.monthlyBudget || 1200;
@@ -5023,6 +5613,15 @@ Responde SOLO JSON válido.`;
       document.getElementById('btn-open-add-tx').addEventListener('click', () => openAddTxModal(homeType));
       document.getElementById('btn-quick-add-from-accounts').addEventListener('click', () => openAddTxModal('expense'));
       document.getElementById('btn-close-add-tx').addEventListener('click', () => document.getElementById('modal-add-tx').classList.add('hidden'));
+      document.getElementById('tx-date-custom')?.addEventListener('change', (e) => syncTxDateUI(e.target.value));
+      const shiftTxDate = (delta) => {
+        const cur = document.getElementById('tx-date-custom')?.value || getTodayISO();
+        const [y, m, d] = cur.split('-').map(Number);
+        const dt = new Date(y, (m || 1) - 1, (d || 1) + delta);
+        syncTxDateUI(toISO(dt));
+      };
+      document.getElementById('btn-tx-date-prev')?.addEventListener('click', () => shiftTxDate(-1));
+      document.getElementById('btn-tx-date-next')?.addEventListener('click', () => shiftTxDate(1));
 
       document.querySelectorAll('.tx-modal-tab').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -5603,6 +6202,7 @@ Responde SOLO JSON válido.`;
             state.transfers.unshift({ id: 'tr_' + Date.now(), fromId: 'yape', toId: 'wardaditos', amount: val, date: getTodayISO(), note: 'Aporte Wardaditos' });
             saveState();
             renderAccounts();
+            renderHome();
             renderHeader();
             showToast(`Aporte de ${formatPEN(val)} guardado en Wardaditos`);
           }
@@ -6705,6 +7305,369 @@ Responde SOLO JSON válido.`;
           const openChatBtn = document.getElementById('btn-open-chat');
           if (openChatBtn) openChatBtn.click();
         }
+      });
+
+      // === MÓDULO DE PREVISUALIZACIÓN E IMPRESIÓN DE REPORTE FINANCIERO (A4) ===
+      function getReportDateRange(periodKey) {
+        const today = getTodayDate();
+        const todayISO = getTodayISO();
+        const monthsLong = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+        if (periodKey === 'this_month') {
+          const y = today.getFullYear(), m = today.getMonth();
+          const start = `${y}-${String(m + 1).padStart(2, '0')}-01`;
+          const lastD = new Date(y, m + 1, 0).getDate();
+          const end = `${y}-${String(m + 1).padStart(2, '0')}-${String(lastD).padStart(2, '0')}`;
+          return { start, end, label: `${monthsLong[m]} ${y}` };
+        }
+        if (periodKey === 'prev_month') {
+          const d = new Date(today.getFullYear(), today.getMonth() - 1, 1);
+          const y = d.getFullYear(), m = d.getMonth();
+          const start = `${y}-${String(m + 1).padStart(2, '0')}-01`;
+          const lastD = new Date(y, m + 1, 0).getDate();
+          const end = `${y}-${String(m + 1).padStart(2, '0')}-${String(lastD).padStart(2, '0')}`;
+          return { start, end, label: `${monthsLong[m]} ${y}` };
+        }
+        if (periodKey === 'last_30') {
+          return { start: offsetDaysISO(-29), end: todayISO, label: `Últimos 30 días (${offsetDaysISO(-29)} al ${todayISO})` };
+        }
+        return { start: '0000-01-01', end: '9999-12-31', label: 'Todo el historial registrado' };
+      }
+
+      function renderPrintReportPreview() {
+        const sheet = document.getElementById('print-report-sheet');
+        if (!sheet) return;
+        const periodKey = document.getElementById('rep-period-select')?.value || 'this_month';
+        const accFilter = document.getElementById('rep-account-select')?.value || 'all';
+        const showSummary = document.getElementById('rep-sec-summary')?.checked !== false;
+        const showAccounts = document.getElementById('rep-sec-accounts')?.checked !== false;
+        const showCategories = document.getElementById('rep-sec-categories')?.checked !== false;
+        const showFixed = document.getElementById('rep-sec-fixed')?.checked !== false;
+        const showLedger = document.getElementById('rep-sec-ledger')?.checked !== false;
+
+        const range = getReportDateRange(periodKey);
+        const isAllAcc = accFilter === 'all';
+        const accMap = new Map(state.accounts.map(a => [a.id, a]));
+        const accLabel = isAllAcc ? 'Todas las cuentas' : (accMap.get(accFilter)?.name || accFilter);
+        const balances = computeAccountBalances();
+        const totalLiq = getTotalBalance('all');
+        const alcBal = balances.alcancia || 0;
+        const wardaBal = balances.wardaditos || 0;
+        const totalSavings = fromCents(toCents(alcBal) + toCents(wardaBal));
+        const afpBal = Number(state.afpConfig?.balance || 0);
+        const patrimonio = fromCents(toCents(totalLiq) + toCents(afpBal));
+
+        const periodTxs = (state.transactions || []).filter(tx => {
+          const d = String(tx.date || '');
+          if (d < range.start || d > range.end) return false;
+          if (!isAllAcc && tx.accountId !== accFilter) return false;
+          return true;
+        }).sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+
+        const periodTrs = (state.transfers || []).filter(tr => {
+          const d = String(tr.date || '');
+          if (d < range.start || d > range.end) return false;
+          if (!isAllAcc && tr.fromId !== accFilter && tr.toId !== accFilter) return false;
+          return true;
+        }).sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+
+        const incCents = periodTxs.filter(t => t.type === 'income').reduce((s, t) => s + toCents(t.amount), 0);
+        const expCents = periodTxs.filter(t => t.type === 'expense').reduce((s, t) => s + toCents(t.amount), 0);
+        const netCents = incCents - expCents;
+        const savingsRate = incCents > 0 ? Math.round((netCents / incCents) * 100) : 0;
+
+        // Monthly savings transferred in period
+        const savIds = new Set(['alcancia', 'wardaditos']);
+        let periodSavedCents = 0;
+        periodTrs.forEach(tr => {
+          const toS = savIds.has(tr.toId), fromS = savIds.has(tr.fromId);
+          if (toS && !fromS) periodSavedCents += toCents(tr.amount);
+          else if (fromS && !toS) periodSavedCents -= toCents(tr.amount);
+        });
+        const periodSaved = fromCents(Math.max(0, periodSavedCents));
+        const budgetGoal = Number(state.monthlyBudget || 1200);
+        const savingsGoal = Number(state.monthlySavingsGoal ?? 150);
+
+        // Expenses by category
+        const catTotals = new Map();
+        periodTxs.filter(t => t.type === 'expense').forEach(t => {
+          const prev = catTotals.get(t.categoryId) || { cents: 0, count: 0 };
+          prev.cents += toCents(t.amount);
+          prev.count += 1;
+          catTotals.set(t.categoryId, prev);
+        });
+        const catRows = Array.from(catTotals.entries())
+          .map(([cid, info]) => ({ cat: getCategoryById(cid), cents: info.cents, count: info.count }))
+          .sort((a, b) => b.cents - a.cents);
+        const topCat = catRows[0];
+
+        // Fixed expenses & debts
+        const fixedExp = (state.recurring || []).filter(r => r.type !== 'income');
+        const fixedInc = (state.recurring || []).filter(r => r.type === 'income');
+        const fixedExpTotal = fromCents(fixedExp.reduce((s, r) => s + toCents(r.amount), 0));
+        const fixedIncTotal = fromCents(fixedInc.reduce((s, r) => s + toCents(r.amount), 0));
+        const activeDebts = (state.debts || []).filter(d => (Number(d.paidInstallments) || 0) < (Number(d.months) || 1));
+        const monthlyDebtTotal = fromCents(activeDebts.reduce((s, d) => s + toCents(d.monthlyPayment), 0));
+        const ccUsedTotal = fromCents((state.creditCards || []).reduce((s, c) => s + toCents(c.used), 0));
+
+        const ownerName = currentUser?.name || currentUser?.username || 'Titular';
+        const nowStamp = `${getTodayISO()} ${getNowTime()}`;
+
+        let htmlOut = `
+          <header class="border-b-2 border-slate-900 pb-3 flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <p class="text-[10px] font-extrabold uppercase tracking-widest text-emerald-700">J.A.R.V.I.S. Vault · Estado de Situación Personal</p>
+              <h1 class="text-lg sm:text-xl font-black text-slate-900 mt-0.5">Reporte Financiero Personal</h1>
+              <p class="text-[11px] text-slate-600 mt-0.5"><strong>Titular:</strong> ${escapeHtml(ownerName)} &nbsp;·&nbsp; <strong>Cuenta:</strong> ${escapeHtml(accLabel)}</p>
+            </div>
+            <div class="text-right text-[11px] text-slate-600">
+              <p class="font-bold text-slate-900">${escapeHtml(range.label)}</p>
+              <p>Emitido: ${escapeHtml(nowStamp)}</p>
+              <p>Moneda: Soles (PEN · S/)</p>
+            </div>
+          </header>
+        `;
+
+        if (showSummary) {
+          const budgetPct = budgetGoal > 0 ? Math.round((fromCents(expCents) / budgetGoal) * 100) : 0;
+          const savGoalPct = savingsGoal > 0 ? Math.round((periodSaved / savingsGoal) * 100) : 0;
+          const diagNotes = [];
+          diagNotes.push(netCents >= 0
+            ? `Cierre positivo de <strong>+${formatPEN(fromCents(netCents))}</strong>${incCents > 0 ? ` (tasa de retención: ${savingsRate}% de tus ingresos)` : ''}.`
+            : `Déficit en el período de <strong>-${formatPEN(fromCents(Math.abs(netCents)))}</strong> (gastaste más de lo ingresado).`);
+          if (topCat) {
+            const topPct = expCents > 0 ? Math.round((topCat.cents / expCents) * 100) : 0;
+            diagNotes.push(`Tu mayor foco de gasto fue <strong>${escapeHtml(topCat.cat.name)}</strong> con ${formatPEN(fromCents(topCat.cents))} (${topPct}% del gasto total).`);
+          }
+          diagNotes.push(`Ahorro separado en Alcancía física + Wardaditos en este período: <strong>${formatPEN(periodSaved)}</strong> (meta mensual: ${formatPEN(savingsGoal)} · ${savGoalPct}%).`);
+          diagNotes.push(`Compromisos fijos mensuales (${formatPEN(fixedExpTotal)}) + cuotas de deuda (${formatPEN(monthlyDebtTotal)}) suman <strong>${formatPEN(fromCents(toCents(fixedExpTotal) + toCents(monthlyDebtTotal)))}</strong>.`);
+
+          htmlOut += `
+            <section class="print-block space-y-3">
+              <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-800 border-l-4 border-emerald-600 pl-2">1. Resumen Ejecutivo y Diagnóstico</h2>
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                <div class="border border-slate-300 rounded-xl p-2.5 bg-slate-50">
+                  <p class="text-[9px] uppercase font-bold text-slate-500">Liquidez total hoy</p>
+                  <p class="text-base font-black text-slate-900 mt-0.5">${formatPEN(totalLiq)}</p>
+                </div>
+                <div class="border border-slate-300 rounded-xl p-2.5 bg-slate-50">
+                  <p class="text-[9px] uppercase font-bold text-slate-500">Alcancía + Wardaditos</p>
+                  <p class="text-base font-black text-amber-700 mt-0.5">${formatPEN(totalSavings)}</p>
+                </div>
+                <div class="border border-slate-300 rounded-xl p-2.5 bg-slate-50">
+                  <p class="text-[9px] uppercase font-bold text-slate-500">Patrimonio (+ AFP)</p>
+                  <p class="text-base font-black text-emerald-700 mt-0.5">${formatPEN(patrimonio)}</p>
+                </div>
+                <div class="border border-slate-300 rounded-xl p-2.5">
+                  <p class="text-[9px] uppercase font-bold text-slate-500">Ingresos período</p>
+                  <p class="text-sm font-extrabold text-emerald-700 mt-0.5">+${formatPEN(fromCents(incCents))}</p>
+                </div>
+                <div class="border border-slate-300 rounded-xl p-2.5">
+                  <p class="text-[9px] uppercase font-bold text-slate-500">Gastos período (${budgetPct}% tope)</p>
+                  <p class="text-sm font-extrabold text-rose-700 mt-0.5">-${formatPEN(fromCents(expCents))}</p>
+                </div>
+                <div class="border border-slate-300 rounded-xl p-2.5">
+                  <p class="text-[9px] uppercase font-bold text-slate-500">Balance del período</p>
+                  <p class="text-sm font-extrabold ${netCents >= 0 ? 'text-sky-700' : 'text-rose-700'} mt-0.5">${netCents >= 0 ? '+' : ''}${formatPEN(fromCents(netCents))}</p>
+                </div>
+              </div>
+              <div class="border border-emerald-200 bg-emerald-50/70 rounded-xl p-3 space-y-1 text-[11px] text-slate-800">
+                <p class="font-extrabold text-emerald-900 uppercase text-[10px]">Lectura rápida para análisis:</p>
+                <ul class="list-disc pl-4 space-y-0.5">${diagNotes.map(n => `<li>${n}</li>`).join('')}</ul>
+              </div>
+            </section>
+          `;
+        }
+
+        if (showAccounts) {
+          const accRowsHtml = state.accounts.map(a => {
+            const b = balances[a.id] || 0;
+            const share = totalLiq > 0 ? Math.max(0, Math.round((b / totalLiq) * 100)) : 0;
+            return `
+              <tr class="border-b border-slate-200">
+                <td class="py-1.5 px-2 font-semibold">${escapeHtml(a.name)}</td>
+                <td class="py-1.5 px-2 text-right text-slate-500">${formatPEN(a.initialBalance)}</td>
+                <td class="py-1.5 px-2 text-right font-extrabold">${formatPEN(b)}</td>
+                <td class="py-1.5 px-2 text-right text-slate-600">${share}%</td>
+              </tr>`;
+          }).join('');
+          htmlOut += `
+            <section class="print-block space-y-2">
+              <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-800 border-l-4 border-emerald-600 pl-2">2. Saldos Actuales por Cuenta</h2>
+              <table class="w-full border-collapse text-[11px]">
+                <thead>
+                  <tr class="bg-slate-100 border-y border-slate-300 text-slate-600 text-[10px] uppercase">
+                    <th class="py-1.5 px-2 text-left">Cuenta / Alcancía</th>
+                    <th class="py-1.5 px-2 text-right">Saldo inicial</th>
+                    <th class="py-1.5 px-2 text-right">Saldo actual</th>
+                    <th class="py-1.5 px-2 text-right">% Liquidez</th>
+                  </tr>
+                </thead>
+                <tbody>${accRowsHtml}</tbody>
+                <tfoot>
+                  <tr class="bg-slate-100 font-extrabold border-t border-slate-400">
+                    <td class="py-1.5 px-2" colspan="2">Total liquidez disponible (+ Fondo AFP: ${formatPEN(afpBal)})</td>
+                    <td class="py-1.5 px-2 text-right">${formatPEN(totalLiq)}</td>
+                    <td class="py-1.5 px-2 text-right">100%</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </section>
+          `;
+        }
+
+        if (showCategories) {
+          const catRowsHtml = catRows.length === 0
+            ? '<tr><td colspan="5" class="py-3 text-center text-slate-500">Sin gastos registrados en este período.</td></tr>'
+            : catRows.map(r => {
+                const pct = expCents > 0 ? Math.round((r.cents / expCents) * 100) : 0;
+                const bud = Number(r.cat.monthlyBudget || 0);
+                const status = bud > 0
+                  ? (fromCents(r.cents) > bud ? `Excedido (tope ${formatPEN(bud)})` : `OK (tope ${formatPEN(bud)})`)
+                  : 'Sin tope';
+                return `
+                  <tr class="border-b border-slate-200">
+                    <td class="py-1.5 px-2 font-semibold">${escapeHtml(r.cat.name)}</td>
+                    <td class="py-1.5 px-2 text-center text-slate-600">${r.count}</td>
+                    <td class="py-1.5 px-2 text-right font-extrabold text-rose-700">${formatPEN(fromCents(r.cents))}</td>
+                    <td class="py-1.5 px-2 text-right font-semibold">${pct}%</td>
+                    <td class="py-1.5 px-2 text-right text-[10px] ${bud > 0 && fromCents(r.cents) > bud ? 'text-rose-700 font-bold' : 'text-slate-600'}">${status}</td>
+                  </tr>`;
+              }).join('');
+          htmlOut += `
+            <section class="print-block space-y-2">
+              <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-800 border-l-4 border-emerald-600 pl-2">3. Gastos por Categoría (${escapeHtml(range.label)})</h2>
+              <table class="w-full border-collapse text-[11px]">
+                <thead>
+                  <tr class="bg-slate-100 border-y border-slate-300 text-slate-600 text-[10px] uppercase">
+                    <th class="py-1.5 px-2 text-left">Categoría</th>
+                    <th class="py-1.5 px-2 text-center">Movs.</th>
+                    <th class="py-1.5 px-2 text-right">Gastado</th>
+                    <th class="py-1.5 px-2 text-right">%</th>
+                    <th class="py-1.5 px-2 text-right">Control tope</th>
+                  </tr>
+                </thead>
+                <tbody>${catRowsHtml}</tbody>
+              </table>
+            </section>
+          `;
+        }
+
+        if (showFixed) {
+          const recRows = (state.recurring || []).map(r => `
+            <tr class="border-b border-slate-200">
+              <td class="py-1 px-2 font-semibold">${escapeHtml(r.name)}</td>
+              <td class="py-1 px-2 text-center">${r.type === 'income' ? 'Ingreso' : 'Pago fijo'}</td>
+              <td class="py-1 px-2 text-center">Día ${Number(r.day || r.dayOfMonth || 1)}</td>
+              <td class="py-1 px-2 text-right font-bold ${r.type === 'income' ? 'text-emerald-700' : 'text-rose-700'}">${r.type === 'income' ? '+' : '-'}${formatPEN(r.amount)}</td>
+            </tr>`).join('');
+          htmlOut += `
+            <section class="print-block space-y-2">
+              <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-800 border-l-4 border-emerald-600 pl-2">4. Planilla, Pagos Fijos y Deudas</h2>
+              <table class="w-full border-collapse text-[11px]">
+                <thead>
+                  <tr class="bg-slate-100 border-y border-slate-300 text-slate-600 text-[10px] uppercase">
+                    <th class="py-1.5 px-2 text-left">Concepto programado</th>
+                    <th class="py-1.5 px-2 text-center">Tipo</th>
+                    <th class="py-1.5 px-2 text-center">Fecha</th>
+                    <th class="py-1.5 px-2 text-right">Monto</th>
+                  </tr>
+                </thead>
+                <tbody>${recRows || '<tr><td colspan="4" class="py-2 text-center text-slate-500">Sin pagos fijos registrados.</td></tr>'}</tbody>
+              </table>
+              <p class="text-[10px] text-slate-600">
+                <strong>Ingresos fijos:</strong> ${formatPEN(fixedIncTotal)} &nbsp;·&nbsp;
+                <strong>Pagos fijos:</strong> ${formatPEN(fixedExpTotal)} &nbsp;·&nbsp;
+                <strong>Cuotas de deuda activas (${activeDebts.length}):</strong> ${formatPEN(monthlyDebtTotal)} &nbsp;·&nbsp;
+                <strong>Uso tarjetas crédito:</strong> ${formatPEN(ccUsedTotal)}
+              </p>
+            </section>
+          `;
+        }
+
+        if (showLedger) {
+          const txRowsHtml = periodTxs.length === 0
+            ? '<tr><td colspan="5" class="py-3 text-center text-slate-500">Sin movimientos en este período.</td></tr>'
+            : periodTxs.map(t => {
+                const c = getCategoryById(t.categoryId);
+                const aName = accMap.get(t.accountId)?.name || t.accountId;
+                const desc = [t.note, t.subtype].filter(Boolean).join(' · ') || c.name;
+                return `
+                  <tr class="border-b border-slate-200">
+                    <td class="py-1 px-2 whitespace-nowrap text-slate-600">${escapeHtml(t.date)}</td>
+                    <td class="py-1 px-2 font-medium">${escapeHtml(desc)}</td>
+                    <td class="py-1 px-2 text-slate-600">${escapeHtml(c.name)}</td>
+                    <td class="py-1 px-2 text-slate-600">${escapeHtml(aName)}</td>
+                    <td class="py-1 px-2 text-right font-bold whitespace-nowrap ${t.type === 'income' ? 'text-emerald-700' : 'text-rose-700'}">${t.type === 'income' ? '+' : '-'}${formatPEN(t.amount)}</td>
+                  </tr>`;
+              }).join('');
+          const trRowsHtml = periodTrs.map(tr => {
+            const fName = accMap.get(tr.fromId)?.name || tr.fromId;
+            const tName = accMap.get(tr.toId)?.name || tr.toId;
+            return `
+              <tr class="border-b border-slate-200 bg-slate-50/60">
+                <td class="py-1 px-2 whitespace-nowrap text-slate-600">${escapeHtml(tr.date)}</td>
+                <td class="py-1 px-2 font-medium">${escapeHtml(tr.note || 'Transferencia interna')}</td>
+                <td class="py-1 px-2 text-sky-700">Transferencia</td>
+                <td class="py-1 px-2 text-slate-600">${escapeHtml(fName)} → ${escapeHtml(tName)}</td>
+                <td class="py-1 px-2 text-right font-bold whitespace-nowrap text-sky-700">⇄ ${formatPEN(tr.amount)}</td>
+              </tr>`;
+          }).join('');
+          htmlOut += `
+            <section class="space-y-2">
+              <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-800 border-l-4 border-emerald-600 pl-2">5. Detalle de Movimientos (${periodTxs.length} reg.${periodTrs.length ? ` · ${periodTrs.length} transf.` : ''})</h2>
+              <table class="w-full border-collapse text-[10.5px]">
+                <thead>
+                  <tr class="bg-slate-100 border-y border-slate-300 text-slate-600 text-[9.5px] uppercase">
+                    <th class="py-1.5 px-2 text-left">Fecha</th>
+                    <th class="py-1.5 px-2 text-left">Concepto / Descripción</th>
+                    <th class="py-1.5 px-2 text-left">Categoría</th>
+                    <th class="py-1.5 px-2 text-left">Cuenta</th>
+                    <th class="py-1.5 px-2 text-right">Monto</th>
+                  </tr>
+                </thead>
+                <tbody>${txRowsHtml}${trRowsHtml}</tbody>
+              </table>
+            </section>
+          `;
+        }
+
+        htmlOut += `
+          <footer class="pt-3 border-t border-slate-300 flex items-center justify-between text-[10px] text-slate-500">
+            <span>J.A.R.V.I.S. Vault · Reporte personal para análisis impreso</span>
+            <span>Desarrollado por José Sáenz</span>
+          </footer>
+        `;
+
+        sheet.innerHTML = htmlOut;
+      }
+
+      function openPrintReportModal() {
+        const accSel = document.getElementById('rep-account-select');
+        if (accSel) {
+          accSel.innerHTML = `<option value="all">Todas las cuentas (Reporte global)</option>` +
+            state.accounts.map(a => `<option value="${a.id}">${escapeHtml(a.name)}</option>`).join('');
+          accSel.value = homeAccountFilter && state.accounts.some(a => a.id === homeAccountFilter) ? homeAccountFilter : 'all';
+        }
+        renderPrintReportPreview();
+        document.getElementById('modal-print-report')?.classList.remove('hidden');
+        lucide.createIcons();
+      }
+
+      document.getElementById('btn-pc-report')?.addEventListener('click', openPrintReportModal);
+      document.getElementById('btn-open-print-report-home')?.addEventListener('click', openPrintReportModal);
+      document.getElementById('btn-drawer-print-report')?.addEventListener('click', () => {
+        closeDrawer();
+        openPrintReportModal();
+      });
+      document.getElementById('btn-close-print-report')?.addEventListener('click', () => {
+        document.getElementById('modal-print-report')?.classList.add('hidden');
+      });
+      document.getElementById('btn-do-print-report')?.addEventListener('click', () => {
+        renderPrintReportPreview();
+        window.print();
+      });
+      ['rep-period-select', 'rep-account-select', 'rep-sec-summary', 'rep-sec-accounts', 'rep-sec-categories', 'rep-sec-fixed', 'rep-sec-ledger'].forEach(id => {
+        document.getElementById(id)?.addEventListener('change', renderPrintReportPreview);
       });
 
       // Initial Boot (Check saved session first)
