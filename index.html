@@ -135,6 +135,120 @@
     html:not(.dark) .donut-inner-ring {
       border: 2px dashed rgba(16, 31, 21, 0.18);
     }
+
+    /* === MODO PC / ESCRITORIO AUTOMÁTICO (>= 1024px) === */
+    @media (min-width: 1024px) {
+      body {
+        display: block;
+      }
+      #app-shell {
+        max-width: 1480px !important;
+        margin: 0 auto;
+        padding-left: 268px;
+        border-left: 1px solid rgba(60, 163, 100, 0.14);
+        border-right: 1px solid rgba(60, 163, 100, 0.14);
+      }
+      #auth-screen {
+        position: fixed !important;
+        inset: 0 !important;
+        z-index: 95 !important;
+      }
+      body.auth-locked #drawer-overlay {
+        display: none !important;
+      }
+      #drawer-overlay {
+        display: flex !important;
+        position: fixed !important;
+        top: 0 !important;
+        bottom: 0 !important;
+        left: max(0px, calc((100vw - 1480px) / 2)) !important;
+        right: auto !important;
+        width: 268px !important;
+        background: transparent !important;
+        backdrop-filter: none !important;
+        z-index: 30 !important;
+        justify-content: flex-start !important;
+      }
+      #drawer-overlay > div {
+        max-width: 268px !important;
+        width: 268px !important;
+      }
+      #drawer-overlay aside {
+        width: 268px !important;
+        max-width: 268px !important;
+        animation: none !important;
+        border-right: 1px solid rgba(85, 197, 122, 0.18);
+      }
+      #drawer-backdrop {
+        display: none !important;
+      }
+      #btn-open-drawer {
+        display: none !important;
+      }
+      #app-shell > header {
+        border-radius: 0 !important;
+        padding: 0.75rem 1.75rem 0.5rem !important;
+      }
+      #home-type-tabs {
+        max-width: 360px;
+      }
+      #main-content {
+        padding-bottom: 3rem !important;
+      }
+      #view-home {
+        padding: 1.25rem 1.75rem 2rem !important;
+      }
+      .pc-home-grid {
+        display: grid !important;
+        grid-template-columns: minmax(340px, 5fr) minmax(380px, 7fr);
+        gap: 1.25rem;
+        align-items: start;
+      }
+      #view-calendar {
+        padding: 1.25rem 1.75rem 2rem !important;
+        max-width: 1120px;
+        margin: 0 auto;
+      }
+      #view-accounts,
+      #view-categories,
+      #view-recurring,
+      #view-debts,
+      #view-charts,
+      #view-settings {
+        padding: 1.25rem 1.75rem 2rem !important;
+        max-width: 1080px;
+        margin: 0 auto;
+      }
+      #accounts-list,
+      #categories-manage-list,
+      #recurring-list {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.75rem;
+      }
+      #accounts-list > *,
+      #categories-manage-list > *,
+      #recurring-list > * {
+        margin-top: 0 !important;
+      }
+      #fab-container {
+        max-width: none !important;
+        left: auto !important;
+        right: 1.75rem !important;
+        bottom: 1.5rem !important;
+        width: auto !important;
+      }
+      #modal-add-tx > div,
+      #modal-chat > div,
+      #modal-debt > div,
+      #modal-recurring > div {
+        max-width: 36rem !important;
+        border-radius: 1.5rem !important;
+      }
+      #modal-chat > div {
+        height: 82dvh !important;
+      }
+    }
   </style>
 </head>
 <body class="bg-slate-100 dark:bg-[#060c08] text-slate-900 dark:text-slate-100 min-h-screen flex justify-center">
@@ -206,8 +320,19 @@
           <div id="header-balance" class="text-base font-bold tracking-tight text-white">S/ 0.00</div>
         </button>
 
-        <!-- Sync/Offline Pill + Calendar Shortcut + Theme Toggle -->
-        <div class="flex items-center gap-0.5">
+        <!-- PC Quick Actions + Sync/Offline Pill + Calendar Shortcut + Theme Toggle -->
+        <div class="flex items-center gap-1">
+          <div id="pc-quick-actions" class="hidden lg:flex items-center gap-1.5 mr-2">
+            <span id="device-mode-badge" class="px-2 py-1 rounded-full bg-emerald-400/15 border border-emerald-400/30 text-[10px] font-bold text-emerald-200">PC</span>
+            <button id="btn-pc-add-tx" type="button" title="Nuevo movimiento (Alt+N)" class="px-3 py-1.5 rounded-xl bg-accent-yellow hover:bg-accent-yellowHover text-forest-950 text-xs font-extrabold flex items-center gap-1 shadow-sm active:scale-95 transition">
+              <i data-lucide="plus" class="w-3.5 h-3.5 stroke-[2.5]"></i>
+              <span>Nuevo</span>
+            </button>
+            <button id="btn-pc-chat" type="button" title="Abrir Chat IA (Alt+J)" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-100 text-xs font-bold flex items-center gap-1 active:scale-95 transition">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5 text-emerald-300"></i>
+              <span>Chat IA</span>
+            </button>
+          </div>
           <button id="btn-header-sync-pill" type="button" title="Estado local / nube (toca para configurar Google Sheets)" class="px-2 py-1 rounded-full bg-white/10 hover:bg-white/20 text-[10px] font-bold text-emerald-200 flex items-center gap-1 active:scale-95 transition mr-0.5">
             <span id="header-sync-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
             <span id="header-sync-text">Local</span>
@@ -243,6 +368,8 @@
           </button>
         </div>
 
+        <div class="pc-home-grid space-y-3 lg:space-y-0">
+          <div class="space-y-3">
         <!-- Pronóstico Integral (Liquidez + Deudas + Pagos Habituales) -->
         <div id="home-integral-forecast" class="bg-slate-50 dark:bg-forest-900 border border-slate-200 dark:border-forest-800 rounded-2xl p-3 space-y-2 jarvis-hud-corners">
           <div class="flex items-center justify-between gap-2">
@@ -352,6 +479,38 @@
             </div>
           </div>
 
+          <!-- Meta de Ahorro Mensual (Alcancía física + Wardaditos) -->
+          <div id="home-savings-goal-card" class="mt-3 bg-white dark:bg-forest-950/75 border border-emerald-500/25 rounded-2xl p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <i data-lucide="piggy-bank" class="w-3.5 h-3.5 text-amber-400 shrink-0"></i>
+                <span class="text-[11px] font-bold uppercase tracking-wide text-slate-600 dark:text-emerald-200 truncate">Meta de ahorro del mes</span>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span id="savings-goal-pct" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-300">0%</span>
+                <button id="btn-edit-savings-goal" type="button" class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 hover:underline flex items-center gap-0.5">
+                  <i data-lucide="pencil" class="w-3 h-3"></i> Editar
+                </button>
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between text-[11px] font-bold mb-1">
+                <span id="savings-goal-current" class="text-amber-500">S/ 0.00 ahorrados</span>
+                <span id="savings-goal-target" class="opacity-75">Meta: S/ 150.00</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-forest-800 overflow-hidden">
+                <div id="savings-goal-bar" class="h-full bg-amber-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-1.5 text-[10px] text-slate-500 dark:text-emerald-300/70">
+              <span id="savings-goal-pace">Falta S/ 150.00 · Ritmo sugerido: S/ 0.00/día</span>
+              <div class="flex items-center gap-1.5">
+                <button id="btn-home-quick-alcancia" type="button" class="px-2 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-600 dark:text-amber-300 font-bold transition">+ Alcancía</button>
+                <button id="btn-home-quick-warda" type="button" class="px-2 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-600 dark:text-emerald-300 font-bold transition">+ Wardaditos</button>
+              </div>
+            </div>
+          </div>
+
           <!-- Direct Multi-Expense Voice & Chat Bar -->
           <div class="mt-3 flex items-center gap-2">
             <button id="btn-inline-chat-trigger" class="flex-1 flex items-center gap-2 bg-white dark:bg-forest-950/90 border border-emerald-500/35 hover:border-emerald-400 rounded-2xl px-3 py-2.5 text-left transition min-w-0">
@@ -366,6 +525,8 @@
           </div>
         </div>
 
+          </div>
+          <div class="space-y-3">
         <!-- Active Filter Pill -->
         <div id="active-category-filter" class="hidden flex items-center justify-between bg-emerald-500/15 border border-emerald-500/30 rounded-xl px-3 py-2 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
           <span id="active-category-filter-label">Filtrado por categoría</span>
@@ -399,7 +560,9 @@
           </div>
           <div id="transactions-list" class="space-y-2"></div>
         </div>
-              <p class="text-[11px] text-center text-slate-400 dark:text-emerald-300/50 pt-2 pb-4 font-medium tracking-wide">Desarrollado por <span class="font-bold text-slate-600 dark:text-emerald-300/80">José Sáenz</span></p>
+                </div>
+        </div>
+        <p class="text-[11px] text-center text-slate-400 dark:text-emerald-300/50 pt-2 pb-4 font-medium tracking-wide">Desarrollado por <span class="font-bold text-slate-600 dark:text-emerald-300/80">José Sáenz</span></p>
       </section>
 
       <!-- VIEW: CALENDARIO VISUAL DE INGRESOS Y SALIDAS -->
@@ -473,7 +636,7 @@
           <p id="accounts-total-display" class="text-3xl font-extrabold mt-1">S/ 0.00</p>
           <div class="grid grid-cols-2 gap-2 mt-2.5 pt-2.5 border-t border-white/15 text-[11px]">
             <div>
-              <span class="text-emerald-200/70 block text-[10px]">Alcancía</span>
+              <span class="text-emerald-200/70 block text-[10px]">Alcancía física + Wardaditos</span>
               <span id="accounts-alcancia-display" class="font-extrabold text-amber-300">S/ 0.00</span>
             </div>
             <div>
@@ -498,6 +661,86 @@
         </div>
 
         <div class="space-y-2.5" id="accounts-list"></div>
+
+        <!-- Alcancía Física y Wardaditos (Yape / BCP) -->
+        <div class="bg-slate-50 dark:bg-forest-900 border border-slate-200 dark:border-forest-800 rounded-2xl p-4 space-y-3 jarvis-hud-corners">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <i data-lucide="piggy-bank" class="w-4 h-4 text-amber-400"></i>
+              <div>
+                <h3 class="text-sm font-bold leading-tight">Alcancía Física &amp; Wardaditos</h3>
+                <p class="text-[10px] text-slate-500 dark:text-emerald-300/70">Ahorro separado (transferencias internas · 0% interés · retiro 24/7)</p>
+              </div>
+            </div>
+            <span id="warda-goal-pct" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-300 shrink-0">0% meta</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div class="bg-white dark:bg-forest-950 border border-slate-200 dark:border-forest-800 rounded-xl p-3">
+              <p class="text-[10px] font-semibold text-slate-500 dark:text-emerald-300/70">Alcancía física</p>
+              <p id="savings-alcancia-bal" class="text-base font-extrabold text-amber-500 mt-0.5">S/ 0.00</p>
+              <div class="grid grid-cols-2 gap-1.5 mt-2">
+                <button id="btn-quick-save-fisica" type="button" class="bg-amber-500/15 hover:bg-amber-500/25 text-amber-600 dark:text-amber-300 font-bold text-[10px] py-1.5 rounded-lg transition">+ Guardar</button>
+                <button id="btn-quick-withdraw-fisica" type="button" class="bg-rose-500/10 hover:bg-rose-500/20 text-rose-500 dark:text-rose-300 font-bold text-[10px] py-1.5 rounded-lg transition">- Retirar</button>
+              </div>
+            </div>
+            <div class="bg-white dark:bg-forest-950 border border-slate-200 dark:border-forest-800 rounded-xl p-3">
+              <p class="text-[10px] font-semibold text-slate-500 dark:text-emerald-300/70">Wardaditos (Yape / BCP)</p>
+              <p id="savings-warda-bal" class="text-base font-extrabold text-emerald-500 mt-0.5">S/ 0.00</p>
+              <div class="grid grid-cols-2 gap-1.5 mt-2">
+                <button id="btn-quick-save-warda" type="button" class="bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-600 dark:text-emerald-300 font-bold text-[10px] py-1.5 rounded-lg transition">+ Aportar</button>
+                <button id="btn-quick-withdraw-warda" type="button" class="bg-rose-500/10 hover:bg-rose-500/20 text-rose-500 dark:text-rose-300 font-bold text-[10px] py-1.5 rounded-lg transition">- Retirar</button>
+              </div>
+            </div>
+          </div>
+          <button id="btn-quick-atm-withdraw" type="button" class="w-full flex items-center justify-center gap-1.5 bg-sky-500/10 hover:bg-sky-500/20 text-sky-600 dark:text-sky-300 border border-sky-500/20 font-bold text-[11px] py-2 rounded-xl transition">
+            <i data-lucide="banknote" class="w-3.5 h-3.5"></i>
+            Retiro en efectivo de cuenta (Cajero / Agente)
+          </button>
+
+
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-[10px] text-slate-500 dark:text-emerald-300/70">
+              <span>Progreso meta Wardaditos</span>
+              <span id="warda-goal-label" class="font-bold">S/ 0.00 / S/ 500.00</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-forest-950 overflow-hidden">
+              <div id="warda-goal-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width:0%"></div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <div>
+              <label class="text-[10px] font-semibold text-slate-500">Modo Wardaditos</label>
+              <select id="warda-mode" class="mt-1 w-full bg-white dark:bg-forest-950 border border-slate-200 dark:border-forest-800 rounded-xl px-2.5 py-2 text-xs font-bold">
+                <option value="fijo">Monto fijo periódico</option>
+                <option value="porcentaje">Porcentaje de ingresos</option>
+                <option value="vuelto">Vuelto (redondeo)</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-[10px] font-semibold text-slate-500">Frecuencia</label>
+              <select id="warda-freq" class="mt-1 w-full bg-white dark:bg-forest-950 border border-slate-200 dark:border-forest-800 rounded-xl px-2.5 py-2 text-xs font-semibold">
+                <option value="diario">Diario (desde S/ 1)</option>
+                <option value="quincenal">Quincenal (15 y 30)</option>
+                <option value="mensual">Mensual</option>
+              </select>
+            </div>
+            <div>
+              <label id="warda-amount-label" class="text-[10px] font-semibold text-slate-500">Aporte programado (S/)</label>
+              <input id="warda-amount" type="number" step="0.50" min="0" placeholder="5.00" class="mt-1 w-full bg-white dark:bg-forest-950 border border-slate-200 dark:border-forest-800 rounded-xl px-2.5 py-2 text-xs font-bold" />
+            </div>
+            <div>
+              <label class="text-[10px] font-semibold text-slate-500">Meta Wardaditos (S/)</label>
+              <input id="warda-goal" type="number" step="10" min="0" placeholder="500.00" class="mt-1 w-full bg-white dark:bg-forest-950 border border-slate-200 dark:border-forest-800 rounded-xl px-2.5 py-2 text-xs font-bold" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btn-save-warda-cfg" type="button" class="bg-slate-200 dark:bg-forest-800 hover:opacity-90 font-bold text-xs py-2.5 rounded-xl transition">Guardar regla</button>
+            <button id="btn-apply-warda-now" type="button" class="bg-emerald-500 hover:bg-emerald-400 text-forest-950 font-extrabold text-xs py-2.5 rounded-xl transition">Registrar aporte hoy</button>
+          </div>
+        </div>
 
         <!-- Mi AFP Perú (Tasas oficiales SBS Dic 2026) -->
         <div class="bg-slate-50 dark:bg-forest-900 border border-slate-200 dark:border-forest-800 rounded-2xl p-4 space-y-3 jarvis-hud-corners">
@@ -880,7 +1123,7 @@
               <i data-lucide="bar-chart-3" class="w-5 h-5 text-emerald-300"></i> Gráficos y Patrones
             </button>
             <button data-view="settings" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-emerald-100/80 hover:bg-white/10 transition">
-              <i data-lucide="settings" class="w-5 h-5 text-emerald-300"></i> Ajustes, IA y Sheets
+              <i data-lucide="settings" class="w-5 h-5 text-emerald-300"></i> Ajustes e IA
             </button>
           </nav>
           <div class="p-3.5 border-t border-white/10 space-y-2">
@@ -1115,9 +1358,18 @@
             <i data-lucide="x" class="w-5 h-5"></i>
           </button>
         </div>
-        <p class="text-xs text-slate-500 dark:text-emerald-300/70">Usaremos este monto para calcular tu porcentaje usado, tope diario real y proyección de cierre de mes.</p>
-        <input id="input-monthly-budget" type="number" step="10" min="50" class="w-full bg-slate-100 dark:bg-forest-900 rounded-xl px-4 py-3 text-xl font-extrabold text-center focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-        <button id="btn-save-budget" class="w-full bg-emerald-500 hover:bg-emerald-400 text-forest-950 font-extrabold py-3 rounded-2xl transition">Guardar presupuesto</button>
+        <p class="text-xs text-slate-500 dark:text-emerald-300/70">Define tu tope mensual de gastos y tu meta mensual de ahorro (Alcancía física + Wardaditos).</p>
+        <div class="space-y-3">
+          <div>
+            <label class="text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-emerald-300/70">Tope de gastos mensual (PEN)</label>
+            <input id="input-monthly-budget" type="number" step="10" min="50" class="mt-1 w-full bg-slate-100 dark:bg-forest-900 rounded-xl px-4 py-2.5 text-lg font-extrabold text-center focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label class="text-[11px] font-bold uppercase tracking-wide text-amber-600 dark:text-amber-300">Meta de ahorro mensual (PEN)</label>
+            <input id="input-monthly-savings-goal" type="number" step="10" min="0" placeholder="150.00" class="mt-1 w-full bg-slate-100 dark:bg-forest-900 rounded-xl px-4 py-2.5 text-lg font-extrabold text-center text-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-400" />
+          </div>
+        </div>
+        <button id="btn-save-budget" class="w-full bg-emerald-500 hover:bg-emerald-400 text-forest-950 font-extrabold py-3 rounded-2xl transition">Guardar metas del mes</button>
       </div>
     </div>
 
@@ -1196,6 +1448,10 @@
         <div>
           <label class="text-xs font-semibold text-slate-500">Monto (PEN)</label>
           <input id="tr-amount" type="number" step="0.01" placeholder="0.00" class="mt-1 w-full bg-slate-100 dark:bg-forest-900 rounded-xl px-3.5 py-2.5 text-lg font-bold" />
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-500">Nota / concepto (opcional)</label>
+          <input id="tr-note" type="text" placeholder="Ej. Retiro cajero BCP, Retiro Wardaditos..." class="mt-1 w-full bg-slate-100 dark:bg-forest-900 rounded-xl px-3.5 py-2 text-xs font-medium" />
         </div>
         <button id="btn-save-transfer" class="w-full bg-emerald-500 hover:bg-emerald-400 text-forest-950 font-extrabold py-3 rounded-2xl transition">
           Transferir ahora
@@ -1723,7 +1979,8 @@
         { id: 'caja_ica', name: 'Caja Ica', icon: 'piggy-bank', initialBalance: 0.00 },
         { id: 'caja_huancayo', name: 'Caja Huancayo', icon: 'piggy-bank', initialBalance: 0.00 },
         { id: 'caja_piura', name: 'Caja Piura', icon: 'piggy-bank', initialBalance: 0.00 },
-        { id: 'alcancia', name: 'Alcancía', icon: 'piggy-bank', initialBalance: 0.00 },
+        { id: 'alcancia', name: 'Alcancía física (Efectivo)', icon: 'piggy-bank', initialBalance: 0.00 },
+        { id: 'wardaditos', name: 'Wardaditos (Yape / BCP)', icon: 'piggy-bank', initialBalance: 0.00 },
       ];
 
       // Official SBS Peru AFP rates (Devengue Diciembre 2026, RMA S/ 12,732.70)
@@ -1912,7 +2169,14 @@
         }
         s.accounts.forEach(a => {
           if (a.id === 'yape' && a.name === 'Yape / Plin') a.name = 'Yape / Plin (BCP)';
+          if (a.id === 'alcancia' && a.name === 'Alcancía') a.name = 'Alcancía física (Efectivo)';
         });
+        if (!s.accounts.some(a => a.id === 'wardaditos')) {
+          s.accounts.push({ id: 'wardaditos', name: 'Wardaditos (Yape / BCP)', icon: 'piggy-bank', initialBalance: 0.00 });
+        }
+        if (!s.wardaditosConfig || typeof s.wardaditosConfig !== 'object') {
+          s.wardaditosConfig = { mode: 'fijo', freq: 'diario', amount: 5, goal: 500 };
+        }
         if (!s._recurringSeededV1 && (!Array.isArray(s.recurring) || s.recurring.length === 0)) {
           const defAcc = s.accounts.some(a => a.id === 'yape') ? 'yape' : (s.accounts[0]?.id || 'principal');
           s.recurring = USER_SCHEDULED_DEFAULTS.map(r => ({ ...r, accountId: defAcc }));
@@ -1933,6 +2197,7 @@
           if (!Number.isFinite(Number(s.syncConfig.pendingChanges))) s.syncConfig.pendingChanges = 0;
         }
         s.monthlyBudget = Math.max(0, fromCents(toCents(s.monthlyBudget || 1200)));
+        s.monthlySavingsGoal = Math.max(0, fromCents(toCents(s.monthlySavingsGoal !== undefined ? s.monthlySavingsGoal : 150)));
 
         const validCatIds = new Set(s.categories.map(c => c.id));
         const validAccIds = new Set(s.accounts.map(a => a.id));
@@ -2373,6 +2638,48 @@
         remEl.className = `font-bold ${patterns.remaining >= 0 ? 'text-emerald-500' : 'text-rose-500'}`;
         document.getElementById('budget-daily-label').textContent = `${formatPEN(patterns.dailyCap)}/día`;
 
+        // Real-time Monthly Savings Goal (Alcancía física + Wardaditos net transfers this month)
+        const monthPrefix = getTodayISO().slice(0, 7);
+        const savingsIds = new Set(['alcancia', 'wardaditos']);
+        let savedMonthCents = 0;
+        (state.transfers || []).forEach(tr => {
+          if (String(tr.date || '').slice(0, 7) !== monthPrefix) return;
+          const toSav = savingsIds.has(tr.toId);
+          const fromSav = savingsIds.has(tr.fromId);
+          if (toSav && !fromSav) savedMonthCents += toCents(tr.amount);
+          else if (fromSav && !toSav) savedMonthCents -= toCents(tr.amount);
+        });
+        const savedMonth = fromCents(Math.max(0, savedMonthCents));
+        const savGoal = Math.max(0, Number(state.monthlySavingsGoal ?? 150));
+        const savPct = savGoal > 0 ? Math.min(100, Math.round((savedMonth / savGoal) * 100)) : 0;
+        const savRem = Math.max(0, fromCents(toCents(savGoal) - toCents(savedMonth)));
+        const nowD = getTodayDate();
+        const daysInMonth = new Date(nowD.getFullYear(), nowD.getMonth() + 1, 0).getDate();
+        const daysLeft = Math.max(1, daysInMonth - nowD.getDate() + 1);
+        const dailySaveNeed = savRem > 0 ? fromCents(Math.ceil(toCents(savRem) / daysLeft)) : 0;
+        const sgPctEl = document.getElementById('savings-goal-pct');
+        const sgCurEl = document.getElementById('savings-goal-current');
+        const sgTgtEl = document.getElementById('savings-goal-target');
+        const sgBarEl = document.getElementById('savings-goal-bar');
+        const sgPaceEl = document.getElementById('savings-goal-pace');
+        if (sgPctEl) {
+          sgPctEl.textContent = savGoal > 0 && savedMonth >= savGoal ? '100% ✓' : `${savPct}%`;
+          sgPctEl.className = `text-[10px] font-extrabold px-2 py-0.5 rounded-full ${savGoal > 0 && savedMonth >= savGoal ? 'bg-emerald-500/20 text-emerald-500' : 'bg-amber-500/15 text-amber-600 dark:text-amber-300'}`;
+        }
+        if (sgCurEl) sgCurEl.textContent = `${formatPEN(savedMonth)} ahorrados`;
+        if (sgTgtEl) sgTgtEl.textContent = `Meta: ${formatPEN(savGoal)}`;
+        if (sgBarEl) {
+          sgBarEl.style.width = `${savPct}%`;
+          sgBarEl.className = `h-full rounded-full transition-all duration-300 ${savGoal > 0 && savedMonth >= savGoal ? 'bg-emerald-500' : 'bg-amber-400'}`;
+        }
+        if (sgPaceEl) {
+          sgPaceEl.textContent = savGoal <= 0
+            ? 'Define tu meta mensual de ahorro en "Editar"'
+            : (savRem <= 0
+                ? '¡Meta de ahorro del mes lograda! 🎉'
+                : `Falta ${formatPEN(savRem)} · Sugerido: ${formatPEN(dailySaveNeed)}/día (${daysLeft}d)`);
+        }
+
         const filtered = periodAll.filter(tx => tx.type === homeType);
         const total = filtered.reduce((s, t) => s + t.amount, 0);
         document.getElementById('donut-label').textContent = homeType === 'expense' ? 'Gastos' : 'Ingresos';
@@ -2642,11 +2949,38 @@
         const balances = computeAccountBalances();
         const totalLiq = getTotalBalance('all');
         const alcBal = balances.alcancia || 0;
+        const wardaBal = balances.wardaditos || 0;
+        const totalSavings = fromCents(toCents(alcBal) + toCents(wardaBal));
         const afpBal = Number(state.afpConfig?.balance || 0);
         const patrimonio = fromCents(toCents(totalLiq) + toCents(afpBal));
         document.getElementById('accounts-total-display').textContent = formatPEN(totalLiq);
-        document.getElementById('accounts-alcancia-display').textContent = formatPEN(alcBal);
+        document.getElementById('accounts-alcancia-display').textContent = formatPEN(totalSavings);
         document.getElementById('accounts-patrimonio-display').textContent = formatPEN(patrimonio);
+        const wc = state.wardaditosConfig || { mode: 'fijo', freq: 'diario', amount: 5, goal: 500 };
+        const alcEl = document.getElementById('savings-alcancia-bal');
+        const warEl = document.getElementById('savings-warda-bal');
+        if (alcEl) alcEl.textContent = formatPEN(alcBal);
+        if (warEl) warEl.textContent = formatPEN(wardaBal);
+        const wModeEl = document.getElementById('warda-mode');
+        const wFreqEl = document.getElementById('warda-freq');
+        const wAmtEl = document.getElementById('warda-amount');
+        const wGoalEl = document.getElementById('warda-goal');
+        if (wModeEl) wModeEl.value = wc.mode || 'fijo';
+        if (wFreqEl) wFreqEl.value = wc.freq || 'diario';
+        if (wAmtEl) wAmtEl.value = Number(wc.amount || 0);
+        if (wGoalEl) wGoalEl.value = Number(wc.goal || 500);
+        const wAmtLbl = document.getElementById('warda-amount-label');
+        if (wAmtLbl) {
+          wAmtLbl.textContent = wc.mode === 'porcentaje' ? 'Porcentaje de ingreso (%)' : (wc.mode === 'vuelto' ? 'Redondeo de vuelto (S/)' : 'Aporte programado (S/)');
+        }
+        const goalAmt = Math.max(0, Number(wc.goal || 0));
+        const pct = goalAmt > 0 ? Math.min(100, Math.round((wardaBal / goalAmt) * 100)) : 0;
+        const barEl = document.getElementById('warda-goal-bar');
+        const pctEl = document.getElementById('warda-goal-pct');
+        const lblEl = document.getElementById('warda-goal-label');
+        if (barEl) barEl.style.width = `${pct}%`;
+        if (pctEl) pctEl.textContent = `${pct}% meta`;
+        if (lblEl) lblEl.textContent = `${formatPEN(wardaBal)} / ${formatPEN(goalAmt)}`;
 
         const ac = state.afpConfig || { provider: 'integra', scheme: 'saldo', grossSalary: 1500, balance: 0 };
         document.getElementById('afp-provider').value = ac.provider || 'integra';
@@ -2682,16 +3016,46 @@
         if (state.transfers.length === 0) {
           trEl.innerHTML = '<p class="text-xs text-slate-500 dark:text-emerald-300/60 px-1">Aún no realizas transferencias entre cuentas.</p>';
         } else {
-          trEl.innerHTML = state.transfers.slice(0, 6).map(tr => {
+          trEl.innerHTML = state.transfers.slice(0, 10).map(tr => {
             const fromName = state.accounts.find(a => a.id === tr.fromId)?.name || tr.fromId;
             const toName = state.accounts.find(a => a.id === tr.toId)?.name || tr.toId;
+            const noteHtml = tr.note ? `<p class="text-[10px] text-slate-500 dark:text-emerald-300/60 truncate mt-0.5">${escapeHtml(tr.note)}</p>` : '';
             return `
-              <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-forest-900/70 border border-slate-200 dark:border-forest-850 text-xs">
-                <span><strong>${escapeHtml(fromName)}</strong> → <strong>${escapeHtml(toName)}</strong> <span class="opacity-60">(${escapeHtml(tr.date)})</span></span>
-                <span class="font-bold text-emerald-500">${formatPEN(tr.amount)}</span>
+              <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 dark:bg-forest-900/70 border border-slate-200 dark:border-forest-850 text-xs">
+                <div class="min-w-0">
+                  <span class="block truncate"><strong>${escapeHtml(fromName)}</strong> → <strong>${escapeHtml(toName)}</strong> <span class="opacity-60">(${escapeHtml(tr.date)})</span></span>
+                  ${noteHtml}
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <span class="font-bold text-emerald-500">${formatPEN(tr.amount)}</span>
+                  <button type="button" data-del-tr="${tr.id}" aria-label="Eliminar transferencia" class="del-tr-btn p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 transition">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
               </div>
             `;
           }).join('');
+          document.querySelectorAll('.del-tr-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const targetId = btn.dataset.delTr;
+              const tr = state.transfers.find(x => x.id === targetId);
+              if (!tr) return;
+              const fromName = state.accounts.find(a => a.id === tr.fromId)?.name || tr.fromId;
+              const toName = state.accounts.find(a => a.id === tr.toId)?.name || tr.toId;
+              openConfirmModal({
+                title: '¿Eliminar esta transferencia?',
+                desc: `Se revertirá el movimiento interno de ${formatPEN(tr.amount)} (${fromName} → ${toName}) y se actualizarán los saldos de ambas cuentas.`,
+                confirmLabel: 'Sí, eliminar',
+                onConfirm: () => {
+                  state.transfers = state.transfers.filter(x => x.id !== targetId);
+                  saveState();
+                  renderAccounts();
+                  renderHeader();
+                  showToast('Transferencia eliminada y saldos actualizados');
+                }
+              });
+            });
+          });
         }
         lucide.createIcons();
       }
@@ -4209,6 +4573,7 @@
           const nameLow = (acc.name || '').toLowerCase();
           if (nameLow && t.includes(nameLow)) return acc.id;
         }
+        if (/wardadit|guardadit|\bwarda\b/.test(t) && state.accounts.some(a => a.id === 'wardaditos')) return 'wardaditos';
         if (/yape|plin|bcp/.test(t) && state.accounts.some(a => a.id === 'yape')) return 'yape';
         if (/bcp/.test(t) && state.accounts.some(a => a.id === 'bcp')) return 'bcp';
         if (/interbank|ibk/.test(t) && state.accounts.some(a => a.id === 'interbank')) return 'interbank';
@@ -4572,7 +4937,25 @@ Responde SOLO JSON válido.`;
 
       // --- DRAWER & THEME ---
       function openDrawer() { document.getElementById('drawer-overlay').classList.remove('hidden'); }
-      function closeDrawer() { document.getElementById('drawer-overlay').classList.add('hidden'); }
+      function isDesktopMode() {
+        return window.innerWidth >= 1024;
+      }
+
+      function syncDesktopModeClass() {
+        const isPC = isDesktopMode();
+        document.body.classList.toggle('is-desktop', isPC);
+        document.body.classList.toggle('is-mobile', !isPC);
+        const ov = document.getElementById('drawer-overlay');
+        if (ov) {
+          if (isPC) ov.classList.remove('hidden');
+          else ov.classList.add('hidden');
+        }
+      }
+
+      function closeDrawer() {
+        if (isDesktopMode()) return;
+        document.getElementById('drawer-overlay').classList.add('hidden');
+      }
 
       function toggleTheme() {
         const isDark = document.documentElement.classList.toggle('dark');
@@ -4610,20 +4993,30 @@ Responde SOLO JSON válido.`;
       document.getElementById('btn-reset-period').addEventListener('click', () => { anchorDate = getTodayDate(); renderHome(); });
       document.getElementById('btn-clear-cat-filter').addEventListener('click', () => { activeCategoryFilter = null; renderHome(); });
 
-      // Budget Modal
-      document.getElementById('btn-edit-budget').addEventListener('click', () => {
+      // Budget & Monthly Savings Goal Modal
+      function openMonthlyGoalsModal(focusSavings = false) {
         document.getElementById('input-monthly-budget').value = state.monthlyBudget || 1200;
+        const sgInput = document.getElementById('input-monthly-savings-goal');
+        if (sgInput) sgInput.value = Number(state.monthlySavingsGoal ?? 150);
         document.getElementById('modal-budget').classList.remove('hidden');
-      });
+        if (focusSavings && sgInput) setTimeout(() => sgInput.focus(), 60);
+      }
+      document.getElementById('btn-edit-budget').addEventListener('click', () => openMonthlyGoalsModal(false));
+      document.getElementById('btn-edit-savings-goal')?.addEventListener('click', () => openMonthlyGoalsModal(true));
+      document.getElementById('btn-home-quick-alcancia')?.addEventListener('click', () => openTransferModal('principal', 'alcancia', '', 'Aporte a Alcancía física'));
+      document.getElementById('btn-home-quick-warda')?.addEventListener('click', () => openTransferModal('yape', 'wardaditos', '', 'Aporte a Wardaditos'));
       document.getElementById('btn-close-budget').addEventListener('click', () => document.getElementById('modal-budget').classList.add('hidden'));
       document.getElementById('btn-save-budget').addEventListener('click', () => {
-        const val = parseFloat(document.getElementById('input-monthly-budget').value);
+        const val = fromCents(toCents(document.getElementById('input-monthly-budget').value));
+        const savVal = fromCents(toCents(document.getElementById('input-monthly-savings-goal')?.value ?? 150));
         if (isNaN(val) || val <= 0) { showToast('Ingresa un presupuesto válido'); return; }
+        if (isNaN(savVal) || savVal < 0) { showToast('Ingresa una meta de ahorro válida'); return; }
         state.monthlyBudget = val;
+        state.monthlySavingsGoal = savVal;
         saveState();
         document.getElementById('modal-budget').classList.add('hidden');
         renderHome();
-        showToast(`Presupuesto actualizado a ${formatPEN(val)}`);
+        showToast(`Metas guardadas · Gasto ${formatPEN(val)} · Ahorro ${formatPEN(savVal)}`);
       });
 
       // Add/Edit Transaction Modal
@@ -5153,28 +5546,92 @@ Responde SOLO JSON válido.`;
         showToast('Listo: empezando desde cero en S/ 0.00');
       });
 
-      // Transfer Modal
-      document.getElementById('btn-open-transfer').addEventListener('click', () => {
+      // Transfer Modal (with optional prefilled source/destination/note + confirmation)
+      function openTransferModal(prefFrom = null, prefTo = null, prefAmount = '', prefNote = '') {
         const opts = state.accounts.map(a => `<option value="${a.id}">${escapeHtml(a.name)}</option>`).join('');
-        document.getElementById('tr-from').innerHTML = opts;
-        document.getElementById('tr-to').innerHTML = opts;
-        if (state.accounts.length > 1) document.getElementById('tr-to').selectedIndex = 1;
-        document.getElementById('tr-amount').value = '';
+        const fromEl = document.getElementById('tr-from');
+        const toEl = document.getElementById('tr-to');
+        fromEl.innerHTML = opts;
+        toEl.innerHTML = opts;
+        if (prefFrom && state.accounts.some(a => a.id === prefFrom)) fromEl.value = prefFrom;
+        if (prefTo && state.accounts.some(a => a.id === prefTo)) toEl.value = prefTo;
+        else if (state.accounts.length > 1) toEl.selectedIndex = 1;
+        document.getElementById('tr-amount').value = prefAmount;
+        const noteEl = document.getElementById('tr-note');
+        if (noteEl) noteEl.value = prefNote;
         document.getElementById('modal-transfer').classList.remove('hidden');
+      }
+      document.getElementById('btn-open-transfer').addEventListener('click', () => openTransferModal());
+      document.getElementById('btn-quick-save-fisica')?.addEventListener('click', () => openTransferModal('principal', 'alcancia', '', 'Aporte a Alcancía física'));
+      document.getElementById('btn-quick-withdraw-fisica')?.addEventListener('click', () => openTransferModal('alcancia', 'principal', '', 'Retiro de Alcancía física'));
+      document.getElementById('btn-quick-save-warda')?.addEventListener('click', () => openTransferModal('yape', 'wardaditos', '', 'Aporte a Wardaditos'));
+      document.getElementById('btn-quick-withdraw-warda')?.addEventListener('click', () => openTransferModal('wardaditos', 'yape', '', 'Retiro de Wardaditos'));
+      document.getElementById('btn-quick-atm-withdraw')?.addEventListener('click', () => openTransferModal('yape', 'principal', '', 'Retiro en efectivo (cajero/agente)'));
+      document.getElementById('warda-mode')?.addEventListener('change', (e) => {
+        const lbl = document.getElementById('warda-amount-label');
+        if (lbl) lbl.textContent = e.target.value === 'porcentaje' ? 'Porcentaje de ingreso (%)' : (e.target.value === 'vuelto' ? 'Redondeo de vuelto (S/)' : 'Aporte programado (S/)');
+      });
+      document.getElementById('btn-save-warda-cfg')?.addEventListener('click', () => {
+        state.wardaditosConfig = {
+          mode: document.getElementById('warda-mode').value || 'fijo',
+          freq: document.getElementById('warda-freq').value || 'diario',
+          amount: Math.max(0, fromCents(toCents(document.getElementById('warda-amount').value))),
+          goal: Math.max(0, fromCents(toCents(document.getElementById('warda-goal').value)))
+        };
+        saveState();
+        renderAccounts();
+        showToast('Regla de Wardaditos guardada');
+      });
+      document.getElementById('btn-apply-warda-now')?.addEventListener('click', () => {
+        const mode = document.getElementById('warda-mode').value || 'fijo';
+        const val = Math.max(0, fromCents(toCents(document.getElementById('warda-amount').value)));
+        if (mode !== 'fijo' || val <= 0) {
+          openTransferModal('yape', 'wardaditos', '', 'Aporte Wardaditos');
+          return;
+        }
+        openConfirmModal({
+          title: '¿Confirmar aporte a Wardaditos?',
+          desc: `Se transferirán ${formatPEN(val)} desde Yape / Plin (BCP) hacia Wardaditos (Yape / BCP) como ahorro separado.`,
+          confirmLabel: 'Sí, guardar aporte',
+          onConfirm: () => {
+            state.wardaditosConfig = {
+              mode,
+              freq: document.getElementById('warda-freq').value || 'diario',
+              amount: val,
+              goal: Math.max(0, fromCents(toCents(document.getElementById('warda-goal').value)))
+            };
+            state.transfers.unshift({ id: 'tr_' + Date.now(), fromId: 'yape', toId: 'wardaditos', amount: val, date: getTodayISO(), note: 'Aporte Wardaditos' });
+            saveState();
+            renderAccounts();
+            renderHeader();
+            showToast(`Aporte de ${formatPEN(val)} guardado en Wardaditos`);
+          }
+        });
       });
       document.getElementById('btn-close-transfer').addEventListener('click', () => document.getElementById('modal-transfer').classList.add('hidden'));
       document.getElementById('btn-save-transfer').addEventListener('click', () => {
         const fromId = document.getElementById('tr-from').value;
         const toId = document.getElementById('tr-to').value;
-        const amount = parseFloat(document.getElementById('tr-amount').value);
+        const amount = fromCents(toCents(document.getElementById('tr-amount').value));
+        const note = (document.getElementById('tr-note')?.value || '').trim();
         if (fromId === toId) { showToast('Elige dos cuentas distintas'); return; }
         if (isNaN(amount) || amount <= 0) { showToast('Ingresa un monto válido'); return; }
-        state.transfers.unshift({ id: 'tr_' + Date.now(), fromId, toId, amount, date: getTodayISO() });
-        saveState();
-        document.getElementById('modal-transfer').classList.add('hidden');
-        renderAccounts();
-        renderHeader();
-        showToast(`Transferencia de ${formatPEN(amount)} realizada`);
+        const fromName = state.accounts.find(a => a.id === fromId)?.name || fromId;
+        const toName = state.accounts.find(a => a.id === toId)?.name || toId;
+        openConfirmModal({
+          title: '¿Confirmar transferencia interna?',
+          desc: `Mover ${formatPEN(amount)} de ${fromName} hacia ${toName}${note ? ` (${note})` : ''}. No afectará tus gastos del mes.`,
+          confirmLabel: 'Sí, transferir',
+          onConfirm: () => {
+            state.transfers.unshift({ id: 'tr_' + Date.now(), fromId, toId, amount, date: getTodayISO(), note });
+            saveState();
+            document.getElementById('modal-transfer').classList.add('hidden');
+            renderAccounts();
+            renderHome();
+            renderHeader();
+            showToast(`Transferencia de ${formatPEN(amount)} realizada`);
+          }
+        });
       });
 
       // Recurring Modal (Create + Edit + Income/Planilla support)
@@ -5229,12 +5686,27 @@ Responde SOLO JSON válido.`;
       });
 
       // Settings Events (API Key + Learned Clear + JSON Backup/Restore + CSV + Reset)
-      document.getElementById('btn-save-api-key').addEventListener('click', () => {
+      document.getElementById('btn-save-api-key').addEventListener('click', async () => {
         const cleaned = document.getElementById('input-gemini-key').value.trim().replace(/\.+$/, '');
         state.geminiApiKey = cleaned;
         state.apiKeyManuallyCleared = !cleaned;
-        saveState();
+        saveState(true);
         renderSettings();
+        const url = (state.syncConfig?.webAppUrl || DEFAULT_WEB_APP_URL || '').trim();
+        if (url && navigator.onLine) {
+          try {
+            const resp = await fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({ action: 'save_api_key', token: state.syncConfig?.secretToken || '', geminiApiKey: cleaned })
+            });
+            const data = await resp.json().catch(() => null);
+            if (data && data.ok) {
+              showToast('API Key guardada en este equipo y en la nube');
+              return;
+            }
+          } catch (_) {}
+        }
         showToast('API Key guardada en tu dispositivo');
       });
       document.getElementById('btn-test-api-key').addEventListener('click', async () => {
@@ -5254,7 +5726,7 @@ Responde SOLO JSON válido.`;
           if (r.ok) {
             state.geminiApiKey = cleaned;
             state.apiKeyManuallyCleared = false;
-            saveState();
+            saveState(true);
             statusEl.textContent = '✓ Conexión exitosa: J.A.R.V.I.S. Vault conectado a Gemini 3.5 Flash Lite.';
             showToast('Conexión IA verificada');
           } else {
@@ -5271,11 +5743,21 @@ Responde SOLO JSON válido.`;
           title: '¿Quitar API Key de Gemini?',
           desc: 'El chat seguirá funcionando en modo local offline, pero se desactivará el análisis de audio con Gemini hasta que ingreses otra clave.',
           confirmLabel: 'Sí, quitar',
-          onConfirm: () => {
+          onConfirm: async () => {
             state.geminiApiKey = '';
             state.apiKeyManuallyCleared = true;
-            saveState();
+            saveState(true);
             renderSettings();
+            const url = (state.syncConfig?.webAppUrl || DEFAULT_WEB_APP_URL || '').trim();
+            if (url && navigator.onLine) {
+              try {
+                await fetch(url, {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                  body: JSON.stringify({ action: 'save_api_key', token: state.syncConfig?.secretToken || '', geminiApiKey: '' })
+                });
+              } catch (_) {}
+            }
             showToast('Clave eliminada (modo local activo)');
           }
         });
@@ -5416,9 +5898,9 @@ Responde SOLO JSON válido.`;
       }
 
       async function syncWithGoogleSheets(silent = false) {
-        const url = (state.syncConfig?.webAppUrl || '').trim();
+        const url = (state.syncConfig?.webAppUrl || DEFAULT_WEB_APP_URL || '').trim();
         if (!url) {
-          if (!silent) showToast('Tus datos siguen guardados en local. Pega tu URL de Code.gs cuando quieras subirlos.');
+          if (!silent) showToast('Tus datos siguen guardados de forma segura en local.');
           return false;
         }
         if (!navigator.onLine) {
@@ -5472,7 +5954,9 @@ Responde SOLO JSON válido.`;
                 creditCards: state.creditCards || [],
                 entities: state.entities || [],
                 afpConfig: state.afpConfig || {},
-                monthlyBudget: state.monthlyBudget || 1200
+                monthlyBudget: state.monthlyBudget || 1200,
+                monthlySavingsGoal: Number(state.monthlySavingsGoal ?? 150),
+                geminiApiKey: state.geminiApiKey || ''
               }
             })
           });
@@ -5504,12 +5988,12 @@ Responde SOLO JSON válido.`;
         }
       }
 
-      async function pullFromGoogleSheets() {
-        const url = (state.syncConfig?.webAppUrl || '').trim();
-        if (!url) { showToast('Sincronización en la nube no disponible'); return; }
-        if (!navigator.onLine) { showToast('Necesitas conexión a internet para restaurar desde Sheets'); return; }
+      async function pullFromGoogleSheets(silent = false) {
+        const url = (state.syncConfig?.webAppUrl || DEFAULT_WEB_APP_URL || '').trim();
+        if (!url) { if (!silent) showToast('Sincronización en la nube no disponible'); return; }
+        if (!navigator.onLine) { if (!silent) showToast('Necesitas conexión a internet para restaurar desde la nube'); return; }
         const infoEl = document.getElementById('gas-sync-info');
-        if (infoEl) infoEl.textContent = 'Descargando datos desde Google Sheets...';
+        if (infoEl) infoEl.textContent = 'Sincronizando datos desde la nube...';
         try {
           const resp = await fetch(url, {
             method: 'POST',
@@ -5521,7 +6005,7 @@ Responde SOLO JSON válido.`;
             const p = data.payload;
             if (Array.isArray(p.accounts) && p.accounts.length > 0) state.accounts = p.accounts;
             if (Array.isArray(p.categories) && p.categories.length > 0) state.categories = p.categories;
-            if (Array.isArray(p.transactions)) state.transactions = p.transactions;
+            if (Array.isArray(p.transactions) && (p.transactions.length > 0 || state.transactions.length === 0 || !silent)) state.transactions = p.transactions;
             if (Array.isArray(p.transfers)) state.transfers = p.transfers;
             if (Array.isArray(p.recurring)) state.recurring = p.recurring;
             if (Array.isArray(p.debts)) state.debts = p.debts;
@@ -5529,28 +6013,39 @@ Responde SOLO JSON válido.`;
             if (Array.isArray(p.entities) && p.entities.length > 0) state.entities = p.entities;
             if (p.afpConfig && typeof p.afpConfig === 'object') state.afpConfig = { ...state.afpConfig, ...p.afpConfig };
             if (Number(p.monthlyBudget) > 0) state.monthlyBudget = Number(p.monthlyBudget);
+            if (p.monthlySavingsGoal !== undefined && Number(p.monthlySavingsGoal) >= 0) state.monthlySavingsGoal = Number(p.monthlySavingsGoal);
+            if (p.geminiApiKey && String(p.geminiApiKey).trim()) {
+              state.geminiApiKey = String(p.geminiApiKey).trim();
+              state.apiKeyManuallyCleared = false;
+            }
             state = sanitizeState(state);
             state.syncConfig.lastSyncAt = `${getTodayISO()} ${getNowTime()}`;
             state.syncConfig.pendingSync = false;
             state.syncConfig.pendingChanges = 0;
             saveState(true);
+            updateConnectivityBadge();
+            renderHome();
             renderSettings();
             renderHeader();
-            showToast(`Restaurado desde Sheets (${state.transactions.length} movs.)`);
+            if (typeof switchView === 'function' && currentView && currentView !== 'home' && currentView !== 'settings') {
+              switchView(currentView);
+            }
+            if (!silent) showToast(`Sincronizado desde la nube (${state.transactions.length} movs.)`);
+            else if (state.transactions.length > 0) showToast(`✓ Datos sincronizados (${state.transactions.length} movs.)`);
           } else {
             if (infoEl) infoEl.textContent = `⚠ No se pudo restaurar: ${data?.error || 'Respuesta inválida'}`;
-            showToast('No se pudo restaurar desde Google Sheets');
+            if (!silent) showToast('No se pudo restaurar desde la nube');
           }
         } catch (err) {
-          if (infoEl) infoEl.textContent = '⚠ Error de red al descargar desde Sheets.';
-          showToast('Error de red al descargar desde Sheets');
+          if (infoEl) infoEl.textContent = '⚠ Error de red al descargar desde la nube.';
+          if (!silent) showToast('Error de red al descargar desde la nube');
         }
       }
 
       window.addEventListener('online', () => {
         updateConnectivityBadge();
         if (currentView === 'settings') renderSettings();
-        if (state.syncConfig?.webAppUrl && state.syncConfig?.pendingSync) {
+        if ((state.syncConfig?.webAppUrl || DEFAULT_WEB_APP_URL) && state.syncConfig?.pendingSync) {
           showToast('Señal recuperada · sincronizando cambios pendientes...');
           syncWithGoogleSheets(true).then(ok => {
             if (ok) showToast('Cambios pendientes subidos a Google Sheets');
@@ -6036,9 +6531,21 @@ Responde SOLO JSON válido.`;
         const nmEl = document.getElementById('drawer-user-name');
         if (avEl) avEl.textContent = initials.toUpperCase();
         if (nmEl) nmEl.textContent = name;
+        document.body.classList.remove('auth-locked');
         document.getElementById('auth-screen').classList.add('hidden');
+        syncDesktopModeClass();
         updateConnectivityBadge();
         renderHome();
+        // Auto-sync inteligente al abrir en PC o celular (sin perder cambios offline pendientes)
+        if (navigator.onLine && (state.syncConfig?.webAppUrl || DEFAULT_WEB_APP_URL)) {
+          if (state.syncConfig?.pendingSync && state.transactions.length > 0) {
+            syncWithGoogleSheets(true).then(() => {
+              if (!state.geminiApiKey && !state.apiKeyManuallyCleared) pullFromGoogleSheets(true);
+            });
+          } else {
+            pullFromGoogleSheets(true);
+          }
+        }
       }
 
       function setAuthMode(mode) {
@@ -6055,9 +6562,10 @@ Responde SOLO JSON válido.`;
 
       function openAuthScreen() {
         const users = loadLocalUsers();
-        const hasUrl = !!(state.syncConfig?.webAppUrl || '').trim();
+        const hasUrl = !!(state.syncConfig?.webAppUrl || DEFAULT_WEB_APP_URL || '').trim();
         document.getElementById('auth-password').value = '';
         setAuthMode(users.length === 0 && !hasUrl ? 'register' : 'login');
+        document.body.classList.add('auth-locked');
         document.getElementById('auth-screen').classList.remove('hidden');
         lucide.createIcons();
       }
@@ -6099,7 +6607,7 @@ Responde SOLO JSON válido.`;
           return;
         }
 
-        const url = (state.syncConfig?.webAppUrl || '').trim();
+        const url = (state.syncConfig?.webAppUrl || DEFAULT_WEB_APP_URL || '').trim();
         submitBtn.disabled = true;
         submitBtn.textContent = 'Verificando...';
 
@@ -6154,7 +6662,7 @@ Responde SOLO JSON válido.`;
           } else {
             const found = users.find(u => u.username === username);
             if (!found) {
-              showErr('Usuario no encontrado en local. Crea una cuenta o conecta tu URL de Sheets.');
+              showErr('Usuario no encontrado en este dispositivo. Conéctate a internet o crea tu cuenta.');
               return;
             }
             const hash = await hashSecretSHA256(found.salt + ':' + password);
@@ -6170,6 +6678,32 @@ Responde SOLO JSON válido.`;
         } finally {
           submitBtn.disabled = false;
           submitBtn.textContent = authMode === 'register' ? 'Crear cuenta y entrar' : 'Ingresar a mi bóveda';
+        }
+      });
+
+      // === DETECCIÓN AUTOMÁTICA PC + ATAJOS DE TECLADO ===
+      syncDesktopModeClass();
+      window.addEventListener('resize', syncDesktopModeClass);
+      const pcAddBtn = document.getElementById('btn-pc-add-tx');
+      if (pcAddBtn) pcAddBtn.addEventListener('click', () => openAddTxModal());
+      const pcChatBtn = document.getElementById('btn-pc-chat');
+      if (pcChatBtn) pcChatBtn.addEventListener('click', () => {
+        const openChatBtn = document.getElementById('btn-open-chat');
+        if (openChatBtn) openChatBtn.click();
+      });
+      document.addEventListener('keydown', (ev) => {
+        if (!isDesktopMode()) return;
+        const authVisible = !document.getElementById('auth-screen')?.classList.contains('hidden');
+        if (authVisible) return;
+        if (ev.key === 'Escape') {
+          document.querySelectorAll('[id^="modal-"]').forEach(m => m.classList.add('hidden'));
+        } else if (ev.altKey && ev.key.toLowerCase() === 'n') {
+          ev.preventDefault();
+          openAddTxModal();
+        } else if (ev.altKey && ev.key.toLowerCase() === 'j') {
+          ev.preventDefault();
+          const openChatBtn = document.getElementById('btn-open-chat');
+          if (openChatBtn) openChatBtn.click();
         }
       });
 
